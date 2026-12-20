@@ -40,8 +40,12 @@ button.secondary{background:#e8f1ec;color:#145c45}button.danger{background:#a331
 <div class="field"><label>لېږونکی</label><input id="sender" required></div>
 <div class="field"><label>اخیستونکی</label><input id="receiver" required></div>
 <div class="field"><label>ولایت</label><select id="province" required><option value="">ولایت وټاکئ</option></select></div>
-<div class="field"><label>پیسې</label><select id="currency"><option value="USD">ډالر (USD)</option><option value="EUR">یورو (EUR)</option><option value="AFN">افغانۍ (AFN)</option></select></div>
-<div class="field"><label>مبلغ</label><input id="amount" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>افغانی (AFN)</label><input id="amountAFN" type="number" min="0" step="0.01"></div>
+<div class="field"><label>یورو (EUR)</label><input id="amountEUR" type="number" min="0" step="0.01"></div>
+<div class="field"><label>کمیشن یورو (EUR)</label><input id="commissionEUR" type="number" min="0" step="0.01"></div>
+<div class="field"><label>ډالر (USD)</label><input id="amountUSD" type="number" min="0" step="0.01"></div>
+<div class="field"><label>کالدار (PKR)</label><input id="amountPKR" type="number" min="0" step="0.01"></div>
+  <div class="field"><label>مبلغ</label><input id="amount" type="number" min="0" step="0.01" required></div>
 <div class="field"><label>کمېشن</label><input id="commission" type="number" min="0" step="0.01" value="0"></div>
 </div><button type="submit" id="saveHawala">حواله ثبت کړه</button><div id="formMsg" class="msg"></div>
 </form></section>
