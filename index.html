@@ -1,63 +1,196 @@
 <!doctype html>
 <html lang="ps" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#145c45"><title>طاهر انصاف | د حوالو دفتر</title>
-<link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#145c45"><title>طاهر انصاف — د حوالو دفتر</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#17352c;background:#f3f7f5}*{box-sizing:border-box}
-body{margin:0}.wrap{max-width:760px;margin:auto;padding:14px}.top{background:#145c45;color:white;padding:18px;border-radius:16px;margin-bottom:12px}
-h1{font-size:21px;margin:0 0 6px}.sub{font-size:13px;opacity:.9}.card{background:white;border:1px solid #dce9e2;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #17352c0b}
-h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:9px 0}label{display:block;font-size:13px;margin-bottom:5px;color:#38594d}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbdcd3;border-radius:9px;font:inherit;background:white;min-width:0}
-button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:bold;background:#145c45;color:white;cursor:pointer}
-button.secondary{background:#e8f1ec;color:#145c45}button.danger{background:#a33131}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
-.tabs{display:flex;gap:7px;overflow:auto}.tabs button{white-space:nowrap}.tabs button.active{background:#d5e9dd;color:#145c45}
-.hidden{display:none!important}.muted{color:#647b70;font-size:12px}.msg{padding:9px;border-radius:8px;background:#edf5ef;margin:8px 0;font-size:13px;white-space:pre-wrap}
-.record{border:1px solid #dce9e2;border-radius:10px;padding:11px;margin:9px 0}.recordhead{display:flex;justify-content:space-between;gap:8px;font-weight:bold;color:#145c45}.details{font-size:13px;line-height:1.9;margin:8px 0}.pill{font-size:11px;background:#eaf3ed;padding:3px 7px;border-radius:20px}
-#recaptcha-container{margin:8px 0}.print-only{display:none}
-@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:9px}.card{padding:11px}}
-@media print{body{background:white}.no-print{display:none!important}.print-only{display:block}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:0}.record{break-inside:avoid}}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#17352c;font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:12px}.top{background:#145c45;color:#fff;padding:18px;border-radius:15px}
+h1{font-size:21px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}.muted{font-size:12px;color:#647b70}
+.card{background:white;border:1px solid #dce9e2;border-radius:13px;padding:13px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field{margin:7px 0}
+label{display:block;font-size:13px;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #cbdcd3;border-radius:8px;font:inherit;min-width:0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#145c45;color:white;font:inherit;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8f1ec;color:#145c45}button.danger{background:#a33131}
+.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}.tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}.tabs button{white-space:nowrap}
+.hidden{display:none!important}.msg{padding:9px;background:#edf5ef;border-radius:8px;font-size:13px;margin:8px 0;white-space:pre-wrap}
+.record{border:1px solid #dce9e2;border-radius:10px;padding:11px;margin:9px 0}.details{font-size:13px;line-height:1.9;margin:8px 0}
+@media(max-width:480px){.wrap{padding:8px}.card{padding:10px}.grid{gap:6px}}
+@media print{.no-print{display:none!important}body{background:#fff}.wrap{max-width:none}.card{border:0}}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><h1>طاهر انصاف — د حوالو دفتر</h1><div class="sub">د حوالو ثبت، لټون، شریکول او چاپ</div></header>
+<header class="top"><h1>طاهر انصاف — د حوالو دفتر</h1><div>د حوالو ثبت، لټون، سمون، شریکول او چاپ</div></header>
+
 <section id="login" class="card">
 <h2>د کارکوونکي ننوتل</h2>
-<div class="field"><label>Gmail</label><input id="loginEmail" type="email" placeholder="name@gmail.com" dir="ltr" autocomplete="username"></div>
-<div class="field"><label>پاسورډ</label><input id="loginPassword" type="password" placeholder="لږ تر لږه ۶ توري" dir="ltr" autocomplete="current-password"></div>
+<div class="field"><label>Gmail</label><input id="loginEmail" type="email" dir="ltr" autocomplete="username"></div>
+<div class="field"><label>پاسورډ</label><input id="loginPassword" type="password" dir="ltr" autocomplete="current-password"></div>
 <div class="row"><button id="loginBtn">ننوتل</button><button id="registerBtn" class="secondary">نوی حساب جوړول</button></div>
-<div id="loginMsg" class="msg">د Gmail له لارې ننوتل. نوی حساب به د مدیر تر منظورۍ پورې انتظار کوي.</div>
+<div id="loginMsg" class="msg">د Gmail او پاسورډ له لارې ننوتل.</div>
 </section>
+
 <section id="app" class="hidden">
-<div class="card no-print"><div class="row" style="align-items:center"><div id="who" style="flex:2"></div><button class="secondary" id="logout">وتل</button></div></div>
-<nav class="tabs no-print"><button class="active" data-tab="newPanel">نوې حواله</button><button data-tab="listPanel">د حوالو لیست</button><button data-tab="settingsPanel">تنظیمات</button><button data-tab="teamPanel">کارکوونکي</button></nav>
+<div class="card no-print row"><span id="who"></span><button id="logout" class="secondary">وتل</button></div>
+<nav class="tabs no-print">
+<button data-tab="newPanel">نوې حواله</button><button data-tab="listPanel">د حوالو لیست</button>
+<button data-tab="teamPanel">کارکوونکي</button>
+</nav>
+
 <section id="newPanel" class="card panel">
-<h2>د حوالې ثبت</h2><div class="msg">حواله نمبر: <b id="nextRef">—</b></div>
+<h2 id="formTitle">د حوالې ثبت</h2>
+<div class="msg">راتلونکی مسلسل نمبر: <b id="nextRef">—</b></div>
 <form id="hawalaForm">
+<input id="editId" type="hidden">
 <div class="grid">
 <div class="field"><label>نېټه</label><input id="date" type="date" required></div>
 <div class="field"><label>لېږونکی</label><input id="sender" required></div>
 <div class="field"><label>اخیستونکی</label><input id="receiver" required></div>
-<div class="field"><label>ولایت</label><select id="province" required><option value="">ولایت وټاکئ</option></select></div>
+<div class="field"><label>ولایت (۳۴ ولایتونه)</label><select id="province" required><option value="">ولایت وټاکئ</option></select></div>
 <div class="field"><label>افغانی (AFN)</label><input id="amountAFN" type="number" min="0" step="0.01"></div>
 <div class="field"><label>یورو (EUR)</label><input id="amountEUR" type="number" min="0" step="0.01"></div>
-<div class="field"><label>کمیشن یورو (EUR)</label><input id="commissionEUR" type="number" min="0" step="0.01"></div>
+<div class="field"><label>کمېشن یورو (EUR)</label><input id="commissionEUR" type="number" min="0" step="0.01"></div>
 <div class="field"><label>ډالر (USD)</label><input id="amountUSD" type="number" min="0" step="0.01"></div>
-<div class="field"><label>کالدار (PKR)</label><input id="amountPKR" type="number" min="0" step="0.01"></div>
-  <div class="field"><label>مبلغ</label><input id="amount" type="number" min="0" step="0.01" required></div>
-<div class="field"><label>کمېشن</label><input id="commission" type="number" min="0" step="0.01" value="0"></div>
-</div><button type="submit" id="saveHawala">حواله ثبت کړه</button><div id="formMsg" class="msg"></div>
-</form></section>
-<section id="listPanel" class="card panel hidden"><h2>د حوالو لیست</h2><input id="search" placeholder="د نمبر، نوم یا ولایت له مخې لټون"><div id="records"></div></section>
-<section id="settingsPanel" class="card panel hidden"><h2>د دفتر تنظیمات</h2><div class="field"><label>د دفتر ټیلیفون نمبر (یوازې یو ځل ثبت)</label><input id="officePhone" type="tel" placeholder="+93..." dir="ltr"></div><button id="saveOffice">د دفتر نمبر خوندي کړه</button><div id="settingsMsg" class="msg"></div><p class="muted">دا نمبر به په هر رسید کې په اتومات ډول ښکاري. بدلول یې یوازې مدیر کولای شي.</p></section>
-<section id="teamPanel" class="card panel hidden"><h2>د کارکوونکو منظوري</h2><div class="muted">یوازې مدیر کولای شي کارکوونکي منظور یا بند کړي.</div><div id="teamList"></div></section>
+</div>
+<div class="row"><button id="saveHawala" type="submit">حواله ثبت کړه</button><button id="cancelEdit" type="button" class="secondary hidden">سمون لغوه کړه</button></div>
+<div id="formMsg" class="msg"></div>
+</form>
 </section>
-<div id="printArea" class="print-only"></div>
+
+<section id="listPanel" class="card panel hidden">
+<h2>د حوالو لیست</h2><input id="search" placeholder="د نمبر، نوم یا ولایت له مخې لټون"><div id="records"></div>
+</section>
+
+<section id="teamPanel" class="card panel hidden">
+<h2>د کارکوونکو منظوري</h2><p class="muted">یوازې مدیر کولای شي کارکوونکي منظور یا بند کړي.</p><div id="teamList"></div>
+</section>
+</section>
 </main>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="app.js"></script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));</script>
-</body></html>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyDbqdqhkL-pxQuHfUz9MymZsXn8bBYDumc",
+ authDomain:"hawala1app.firebaseapp.com",
+ projectId:"hawala1app",
+ storageBucket:"hawala1app.firebasestorage.app",
+ messagingSenderId:"235879446196",
+ appId:"1:235879446196:web:6d3f5fc063113422cc09e1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const ADMIN_UID="QlX8pXtXJqPosGc38elQ3WGvMlL2";
+const provinces=["کابل","کاپیسا","پروان","پنجشېر","بغلان","بدخشان","تخار","کندز","سمنگان","بلخ","جوزجان","فاریاب","سرپل","غور","بادغیس","هرات","فراه","نیمروز","هلمند","کندهار","زابل","ارزګان","دایکندي","بامیان","غزني","پکتیکا","پکتیا","خوست","لوګر","میدان وردګ","ننګرهار","لغمان","کنړ","نورستان"];
+provinces.forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent=p;$("province").append(o)});
+let user=null,isAdmin=false,records=[],unsubscribe=null;
+const today=()=>new Date().toISOString().slice(0,10);
+$("date").value=today();
+function msg(id,t){$(id).textContent=t}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent="ننوتلی: "+(user.email||"")}
+async function login(create){
+ const email=$("loginEmail").value.trim().toLowerCase(),password=$("loginPassword").value;
+ if(!email||!password)return msg("loginMsg","ایمیل او پاسورډ ولیکئ.");
+ try{if(create){if(password.length<6)return msg("loginMsg","پاسورډ لږ تر لږه ۶ توري ولري.");await auth.createUserWithEmailAndPassword(email,password)}
+ else await auth.signInWithEmailAndPassword(email,password)}catch(e){msg("loginMsg",e.message)}
+}
+$("loginBtn").onclick=()=>login(false);$("registerBtn").onclick=()=>login(true);$("logout").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async u=>{
+ if(!u){$("app").classList.add("hidden");$("login").classList.remove("hidden");return}
+ user=u;
+ try{
+  const ref=db.collection("users").doc(u.uid);let s=await ref.get();
+  if(!s.exists){await ref.set({email:u.email,approved:u.uid===ADMIN_UID,createdAt:firebase.firestore.FieldValue.serverTimestamp()});s=await ref.get()}
+  isAdmin=u.uid===ADMIN_UID;
+  if(!isAdmin&&!s.data().approved){await auth.signOut();msg("loginMsg","حساب مو لا د مدیر له خوا نه دی منظور شوی.");return}
+  showApp();await loadRecords();if(isAdmin)loadTeam();
+ }catch(e){msg("loginMsg","د ډیټابېس ستونزه: "+e.message)}
+});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+ $(b.dataset.tab).classList.remove("hidden");
+ if(b.dataset.tab==="listPanel")renderRecords();
+ if(b.dataset.tab==="teamPanel"&&isAdmin)loadTeam();
+});
+async function nextRef(){
+ try{const s=await db.collection("counters").doc("hawala").get();$("nextRef").textContent=String((s.exists?s.data().value:0)+1).padStart(5,"0")}
+ catch(e){$("nextRef").textContent="—"}
+}
+async function loadRecords(){
+ if(unsubscribe)unsubscribe();
+ unsubscribe=db.collection("hawalas").orderBy("createdAt","desc").onSnapshot(s=>{
+  records=s.docs.map(d=>({id:d.id,...d.data()}));renderRecords();nextRef();
+ },e=>msg("formMsg",e.message));
+}
+function val(id){const v=$(id).value;return v===""?null:Number(v)}
+$("hawalaForm").onsubmit=async e=>{
+ e.preventDefault();$("saveHawala").disabled=true;
+ const editId=$("editId").value;
+ try{
+  if(editId){
+   const old=records.find(r=>r.id===editId);
+   if(!old)throw new Error("حواله ونه موندل شوه.");
+   if(!isAdmin&&old.createdBy!==user.uid)throw new Error("تاسو د دې حوالې د سمون اجازه نه لرئ.");
+   await db.collection("hawalas").doc(editId).update({
+    date:$("date").value,sender:$("sender").value.trim(),receiver:$("receiver").value.trim(),province:$("province").value,
+    amountAFN:val("amountAFN"),amountEUR:val("amountEUR"),commissionEUR:val("commissionEUR"),amountUSD:val("amountUSD"),
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid
+   });
+   msg("formMsg","حواله سمه او خوندي شوه.");cancelEdit();
+  }else{
+   await db.runTransaction(async tx=>{
+    const counter=db.collection("counters").doc("hawala"),cs=await tx.get(counter);
+    const n=(cs.exists?Number(cs.data().value):0)+1,doc=db.collection("hawalas").doc();
+    tx.set(counter,{value:n});
+    tx.set(doc,{ref:String(n).padStart(5,"0"),date:$("date").value,sender:$("sender").value.trim(),receiver:$("receiver").value.trim(),province:$("province").value,
+     amountAFN:val("amountAFN"),amountEUR:val("amountEUR"),commissionEUR:val("commissionEUR"),amountUSD:val("amountUSD"),
+     createdBy:user.uid,createdByEmail:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   });
+   $("hawalaForm").reset();$("date").value=today();msg("formMsg","حواله ثبت شوه.");
+  }
+ }catch(e){msg("formMsg","ستونزه: "+e.message)}
+ finally{$("saveHawala").disabled=false;nextRef()}
+};
+function cancelEdit(){
+ $("hawalaForm").reset();$("editId").value="";$("date").value=today();
+ $("formTitle").textContent="د حوالې ثبت";$("saveHawala").textContent="حواله ثبت کړه";$("cancelEdit").classList.add("hidden");
+}
+$("cancelEdit").onclick=cancelEdit;
+function currencyText(r){
+ const lines=[["افغانی (AFN)",r.amountAFN],["یورو (EUR)",r.amountEUR],["کمېشن یورو (EUR)",r.commissionEUR],["ډالر (USD)",r.amountUSD]]
+ .filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=="").map(x=>x[0]+": "+x[1]);
+ if(!lines.length&&r.amount!==undefined)lines.push("مخکینی مبلغ: "+r.amount+" "+(r.currency||""));
+ if(!lines.length&&r.commission!==undefined&&Number(r.commission)!==0)lines.push("مخکینی کمېشن: "+r.commission);
+ return lines.join("\n");
+}
+function receiptText(r){return "طاهر انصاف — د حوالې رسید\nحواله نمبر: "+r.ref+"\nنېټه: "+r.date+"\nلېږونکی: "+r.sender+"\nاخیستونکی: "+r.receiver+"\nولایت: "+r.province+"\n"+currencyText(r)+"\n"}
+function renderRecords(){
+ const q=($("search").value||"").toLowerCase();
+ const arr=records.filter(r=>[r.ref,r.sender,r.receiver,r.province,r.createdByEmail].join(" ").toLowerCase().includes(q));
+ $("records").innerHTML=arr.map(r=>{
+  const canEdit=isAdmin||r.createdBy===user.uid;
+  return `<article class="record"><b>حواله #${esc(r.ref)}</b> — ${esc(r.date)}
+  <div class="details">لېږونکی: ${esc(r.sender)}<br>اخیستونکی: ${esc(r.receiver)}<br>ولایت: ${esc(r.province)}<br>${currencyText(r).split("\n").map(esc).join("<br>")}</div>
+  <div class="row no-print"><button class="secondary" onclick="shareReceipt('${r.id}')">شریکول</button><button class="secondary" onclick="printReceipt('${r.id}')">چاپ</button>${canEdit?`<button onclick="editReceipt('${r.id}')">سمون</button>`:""}${isAdmin?`<button class="danger" onclick="deleteReceipt('${r.id}')">ړنګول</button>`:""}</div></article>`;
+ }).join("")||"<p class='muted'>تر اوسه حواله نشته.</p>";
+}
+$("search").oninput=renderRecords;
+window.editReceipt=id=>{
+ const r=records.find(x=>x.id===id);if(!r)return;
+ if(!isAdmin&&r.createdBy!==user.uid)return alert("د سمون اجازه نه لرئ.");
+ $("editId").value=id;$("date").value=r.date||today();$("sender").value=r.sender||"";$("receiver").value=r.receiver||"";$("province").value=r.province||"";
+ $("amountAFN").value=r.amountAFN??"";$("amountEUR").value=r.amountEUR??"";$("commissionEUR").value=r.commissionEUR??"";$("amountUSD").value=r.amountUSD??"";
+ $("formTitle").textContent="د حوالې سمون — #"+r.ref;$("saveHawala").textContent="بدلونونه خوندي کړه";$("cancelEdit").classList.remove("hidden");
+ document.querySelector('[data-tab="newPanel"]').click();window.scrollTo({top:0,behavior:"smooth"});
+};
+window.shareReceipt=async id=>{const r=records.find(x=>x.id===id);if(!r)return;const t=receiptText(r);if(navigator.share){try{await navigator.share({title:"د حوالې رسید",text:t})}catch(e){}}else{await navigator.clipboard.writeText(t);alert("رسید کاپي شو.")}};
+window.printReceipt=id=>{const r=records.find(x=>x.id===id);if(!r)return;const w=window.open("","_blank");w.document.write("<html dir='rtl'><meta charset='utf-8'><body style='font-family:Tahoma;padding:20px'><h2>طاهر انصاف — د حوالې رسید</h2><pre style='white-space:pre-wrap;font:16px Tahoma'>"+esc(receiptText(r))+"</pre></body></html>");w.document.close();w.print()};
+window.deleteReceipt=async id=>{if(!confirm("دا حواله ړنګه شي؟"))return;try{await db.collection("hawalas").doc(id).delete()}catch(e){alert(e.message)}};
+async function loadTeam(){
+ if(!isAdmin)return;const s=await db.collection("users").get();
+ $("teamList").innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="record">${esc(x.email||d.id)} — ${x.approved?"منظور":"منتظر"}<div class="row"><button onclick="approveUser('${d.id}',true)">منظور</button><button class="danger" onclick="approveUser('${d.id}',false)">بندول</button></div></div>`}).join("")||"کارکوونکي نشته.";
+}
+window.approveUser=async(id,v)=>{try{await db.collection("users").doc(id).update({approved:v});loadTeam()}catch(e){alert(e.message)}};
+</script></body></html>

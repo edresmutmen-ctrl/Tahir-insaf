@@ -2,36 +2,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function admin() { return signedIn() && request.auth.uid == "PASTE_ADMIN_UID_HERE"; }
+    function isAdmin() { return signedIn() && request.auth.uid == "QlX8pXtXJqPosGc38elQ3WGvMlL2"; }
     function approved() {
-      return signedIn() &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true;
+      return signedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true)
+      );
     }
     match /users/{uid} {
-      allow read: if admin() || (signedIn() && request.auth.uid == uid);
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.approved == false;
-      allow update: if admin();
-      allow delete: if admin();
-    }
-    match /settings/{id} {
-      allow read: if approved() || admin();
-      allow create, update: if admin() ||
-        (approved() && id == "main" &&
-         !exists(/databases/$(database)/documents/settings/main) &&
-         request.resource.data.keys().hasOnly(["officePhone","updatedAt"]));
-      allow delete: if admin();
-    }
-    match /counters/{id} {
-      allow read: if approved() || admin();
-      allow write: if approved() || admin();
+      allow read: if approved() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
     match /hawalas/{id} {
-      allow read: if approved() || admin();
-      allow create: if approved() || admin();
-      allow update, delete: if admin();
+      allow read: if approved();
+      allow create: if approved() && request.resource.data.createdBy == request.auth.uid;
+      allow update: if approved() && (isAdmin() || resource.data.createdBy == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+    match /counters/{id} {
+      allow read, write: if approved();
     }
   }
 }
