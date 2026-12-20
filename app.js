@@ -1,36 +1,345 @@
-// Firebase configuration for project hawala1app
-const firebaseConfig={apiKey:"AIzaSyDbqdqhkL-pxQuHfUz9MymZsXn8bBYDumc",authDomain:"hawala1app.firebaseapp.com",projectId:"hawala1app",storageBucket:"hawala1app.firebasestorage.app",messagingSenderId:"235879446196",appId:"1:235879446196:web:6d3f5fc063113422cc09e1"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
-const $=id=>document.getElementById(id);
-const provinces=["کابل","کاپیسا","پروان","پنجشېر","بغلان","بدخشان","تخار","کندز","سمنگان","بلخ","جوزجان","فاریاب","سرپل","غور","بادغیس","هرات","فراه","نیمروز","هلمند","کندهار","زابل","ارزګان","دایکندي","بامیان","غزني","پکتیکا","پکتیا","خوست","لوګر","میدان وردګ","ننګرهار","لغمان","کنړ","نورستان"];
-provinces.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;$("province").append(o)});
-let user=null, isAdmin=false, officeNumber="", records=[], unsub=null;
-const ADMIN_UID="QlX8pXtXJqPosGc38elQ3WGvMlL2"; // د لومړي مدیر له ننوتلو وروسته UID دلته ولیکئ او Netlify ته بیا پورته کړئ.
-const today=()=>new Date().toISOString().slice(0,10); $("date").value=today();
-function msg(id,t){$(id).textContent=t}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function showApp(){ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent="ننوتلی کارکوونکی: "+(user.email||""); }
-async function loginWithEmail(create){const email=$("loginEmail").value.trim().toLowerCase(), password=$("loginPassword").value;if(!email||!password)return msg("loginMsg","ایمیل او پاسورډ ولیکئ.");try{if(create){if(password.length<6)return msg("loginMsg","پاسورډ لږ تر لږه ۶ توري ولري.");await auth.createUserWithEmailAndPassword(email,password)}else{await auth.signInWithEmailAndPassword(email,password)}}catch(e){msg("loginMsg",e.message)}}
-$("loginBtn").onclick=()=>loginWithEmail(false);
-$("registerBtn").onclick=()=>loginWithEmail(true);
-auth.onAuthStateChanged(async u=>{if(!u)return;user=u;try{const ref=db.collection("users").doc(u.uid);let snap=await ref.get();if(!snap.exists){await ref.set({email:u.email,approved:u.uid===ADMIN_UID,createdAt:firebase.firestore.FieldValue.serverTimestamp()});snap=await ref.get()}
-isAdmin=!!ADMIN_UID&&u.uid===ADMIN_UID;
-if(!isAdmin&&!snap.data().approved){await auth.signOut();msg("loginMsg","ستاسو حساب لا د مدیر له خوا نه دی منظور شوی.");return}
-showApp();await loadOffice();await loadRecords();if(isAdmin)loadTeam();
-}catch(e){msg("loginMsg","د ډیټابېس ستونزه: "+e.message)}});
-$("logout").onclick=()=>auth.signOut();
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".panel").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.tab==="listPanel")renderRecords();if(b.dataset.tab==="teamPanel"&&isAdmin)loadTeam()});
-async function loadOffice(){let s=await db.collection("settings").doc("main").get();officeNumber=s.exists?(s.data().officePhone||""):"";$("officePhone").value=officeNumber;$("officePhone").disabled=!!officeNumber&&!isAdmin;$("saveOffice").disabled=!!officeNumber&&!isAdmin;msg("settingsMsg",officeNumber?"د دفتر نمبر ثبت دی.":"تر اوسه د دفتر نمبر نه دی ثبت شوی.");}
-$("saveOffice").onclick=async()=>{let n=$("officePhone").value.trim();if(!n)return msg("settingsMsg","لومړی نمبر ولیکئ.");try{await db.collection("settings").doc("main").set({officePhone:n,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});officeNumber=n;await loadOffice();msg("settingsMsg","د دفتر نمبر خوندي شو.")}catch(e){msg("settingsMsg",e.message)}};
-async function loadRecords(){if(unsub)unsub();unsub=db.collection("hawalas").orderBy("createdAt","desc").onSnapshot(s=>{records=s.docs.map(d=>({id:d.id,...d.data()}));renderRecords()},e=>msg("formMsg",e.message));await updateNextRef();}
-async function updateNextRef(){try{let s=await db.collection("counters").doc("hawala").get();$("nextRef").textContent=String((s.exists?s.data().value:0)+1).padStart(5,"0")}catch(e){$("nextRef").textContent="—"}}
-$("hawalaForm").onsubmit=async e=>{e.preventDefault();$("saveHawala").disabled=true;try{await db.runTransaction(async tx=>{const c=db.collection("counters").doc("hawala"),cs=await tx.get(c);let n=(cs.exists?cs.data().value:0)+1;const doc=db.collection("hawalas").doc();tx.set(c,{value:n});tx.set(doc,{ref:String(n).padStart(5,"0"),date:$("date").value,sender:$("sender").value.trim(),receiver:$("receiver").value.trim(),province:$("province").value,currency:$("currency").value,amount:Number($("amount").value),commission:Number($("commission").value||0),createdBy:user.uid,createdByEmail:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()})});$("hawalaForm").reset();$("date").value=today();msg("formMsg","حواله ثبت شوه.");await updateNextRef()}catch(e){msg("formMsg","ثبت ونه شو: "+e.message)}finally{$("saveHawala").disabled=false}};
-$("search").oninput=renderRecords;
-function renderRecords(){let q=($("search").value||"").toLowerCase();let arr=records.filter(r=>[r.ref,r.sender,r.receiver,r.province,r.createdByEmail].join(" ").toLowerCase().includes(q));$("records").innerHTML=arr.map(r=>`<article class="record"><div class="recordhead"><span>حواله #${esc(r.ref)}</span><span class="pill">${esc(r.date)}</span></div><div class="details">لېږونکی: ${esc(r.sender)}<br>اخیستونکی: ${esc(r.receiver)}<br>ولایت: ${esc(r.province)}<br>مبلغ: ${esc(r.amount)} ${esc(r.currency)} | کمېشن: ${esc(r.commission)}<br>د دفتر ټیلیفون: ${esc(officeNumber||"—")}</div><div class="row no-print"><button class="secondary" onclick="shareReceipt('${r.id}')">شریکول</button><button class="secondary" onclick="printReceipt('${r.id}')">چاپ</button>${isAdmin?`<button class="danger" onclick="deleteReceipt('${r.id}')">ړنګول</button>`:""}</div></article>`).join("")||'<p class="muted">تر اوسه حواله نشته.</p>'}
-function receiptText(r){return `طاهر انصاف — د حوالې رسید\nحواله نمبر: ${r.ref}\nنېټه: ${r.date}\nلېږونکی: ${r.sender}\nاخیستونکی: ${r.receiver}\nولایت: ${r.province}\nمبلغ: ${r.amount} ${r.currency}\nکمېشن: ${r.commission}\nد دفتر ټیلیفون: ${officeNumber||"—"}`}
-window.shareReceipt=async id=>{let r=records.find(x=>x.id===id);if(!r)return;let t=receiptText(r);if(navigator.share){try{await navigator.share({title:"د حوالې رسید",text:t})}catch(_){}}else{await navigator.clipboard.writeText(t);alert("د رسید متن کاپي شو؛ WhatsApp کې یې شریک کړئ.")}};
-window.printReceipt=id=>{let r=records.find(x=>x.id===id);if(!r)return;$("printArea").innerHTML=`<div style="font-family:Tahoma,Arial;direction:rtl;padding:20px"><h2>طاهر انصاف — د حوالې رسید</h2><pre style="white-space:pre-wrap;font:16px Tahoma">${esc(receiptText(r))}</pre><p>لاسلیک: __________________</p></div>`;window.print()};
-window.deleteReceipt=async id=>{if(!confirm("دا حواله ړنګه شي؟"))return;try{await db.collection("hawalas").doc(id).delete()}catch(e){alert(e.message)}};
-async function loadTeam(){if(!isAdmin)return;let s=await db.collection("users").get();$("teamList").innerHTML=s.docs.map(d=>{let x=d.data();return `<div class="record"><b>${esc(x.email||d.id)}</b> — ${x.approved?"منظور":"منتظر"}<div class="row"><button onclick="approveUser('${d.id}',true)">منظور</button><button class="danger" onclick="approveUser('${d.id}',false)">بندول</button></div></div>`}).join("")||"کارکوونکي نشته."}
-window.approveUser=async(id,v)=>{try{await db.collection("users").doc(id).update({approved:v});loadTeam()}catch(e){alert(e.message)}};
+// All 34 Provinces of Afghanistan
+const AFGHANISTAN_PROVINCES = [
+  "کابل", "ننګرهار", "کندهار", "هرات", "بلخ", "کندز", "هلمند", "تخار",
+  "بدخشان", "غزني", "بغلان", "خوست", "پکتیا", "پکتیکا", "فاریاب", "جوزجان",
+  "سرپل", "سمنګان", "بامیان", "دایکندي", "غور", "بادغیس", "فراه", "نیمروز",
+  "ارزګان", "زابل", "لوګر", "میدان وردګ", "پروان", "کاپیسا", "پنجشیر",
+  "لغمان", "کونړ", "نورستان"
+];
+
+// Default Initial Data
+const DEFAULT_USERS = [
+  { id: 1, name: "مدیر عمومي", email: "admin@tahirinsaf.com", password: "admin123", role: "admin", active: true }
+];
+
+let users = JSON.parse(localStorage.getItem("ti_users")) || DEFAULT_USERS;
+let hawalas = JSON.parse(localStorage.getItem("ti_hawalas")) || [];
+let nextSeq = parseInt(localStorage.getItem("ti_next_seq")) || 1;
+let currentUser = JSON.parse(sessionStorage.getItem("ti_current_user")) || null;
+let currentCurrencyFilter = "ALL";
+
+// Initialize Application
+window.onload = function() {
+  populateProvinces();
+  document.getElementById("date-input").valueAsDate = new Date();
+  if (currentUser) {
+    showDashboard();
+  }
+};
+
+function saveData() {
+  localStorage.setItem("ti_users", JSON.stringify(users));
+  localStorage.setItem("ti_hawalas", JSON.stringify(hawalas));
+  localStorage.setItem("ti_next_seq", nextSeq.toString());
+}
+
+function populateProvinces() {
+  const select = document.getElementById("province-select");
+  select.innerHTML = '<option value="">ولایت وټاکئ...</option>';
+  AFGHANISTAN_PROVINCES.forEach(prov => {
+    const opt = document.createElement("option");
+    opt.value = prov;
+    opt.textContent = prov;
+    select.appendChild(opt);
+  });
+}
+
+// Auth Functions
+function switchAuthTab(tab) {
+  const loginForm = document.getElementById("login-form");
+  const regForm = document.getElementById("register-form");
+  const btns = document.querySelectorAll(".tab-btn");
+  document.getElementById("auth-message").classList.add("hidden");
+
+  if (tab === "login") {
+    loginForm.classList.remove("hidden");
+    regForm.classList.add("hidden");
+    btns[0].classList.add("active");
+    btns[1].classList.remove("active");
+  } else {
+    loginForm.classList.add("hidden");
+    regForm.classList.remove("hidden");
+    btns[0].classList.remove("active");
+    btns[1].classList.add("active");
+  }
+}
+
+function showAuthMessage(msg, isError = true) {
+  const box = document.getElementById("auth-message");
+  box.textContent = msg;
+  box.className = isError ? "alert alert-error" : "alert alert-success";
+  box.classList.remove("hidden");
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim().toLowerCase();
+  const password = document.getElementById("reg-password").value;
+
+  if (!email.endsWith("@gmail.com")) {
+    showAuthMessage("مهرباني وکړئ یوازې معتبر Gmail ادرس وکاروئ.");
+    return;
+  }
+
+  if (users.some(u => u.email === email)) {
+    showAuthMessage("دا Gmail مخکې ثبت شوی دی.");
+    return;
+  }
+
+  users.push({
+    id: Date.now(),
+    name,
+    email,
+    password,
+    role: "staff",
+    active: false
+  });
+  saveData();
+  document.getElementById("register-form").reset();
+  showAuthMessage("ستاسو حساب ثبت شو! د مدیر له تایید او فعالولو وروسته ننوتلای شئ.", false);
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById("login-email").value.trim().toLowerCase();
+  const password = document.getElementById("login-password").value;
+
+  const user = users.find(u => u.email === email && u.password === password);
+  if (!user) {
+    showAuthMessage("Gmail یا پاسورډ ناسم دی.");
+    return;
+  }
+
+  if (!user.active) {
+    showAuthMessage("ستاسو حساب تر اوسه د مدیر له لوري نه دی فعال شوی.");
+    return;
+  }
+
+  currentUser = user;
+  sessionStorage.setItem("ti_current_user", JSON.stringify(user));
+  showDashboard();
+}
+
+function logout() {
+  currentUser = null;
+  sessionStorage.removeItem("ti_current_user");
+  document.getElementById("dashboard-container").classList.add("hidden");
+  document.getElementById("auth-container").classList.remove("hidden");
+}
+
+function showDashboard() {
+  document.getElementById("auth-container").classList.add("hidden");
+  document.getElementById("dashboard-container").classList.remove("hidden");
+
+  const roleText = currentUser.role === "admin" ? "مدیر (Admin)" : "کارکوونکی";
+  document.getElementById("current-user-info").textContent = `${currentUser.name} (${roleText})`;
+
+  if (currentUser.role === "admin") {
+    document.getElementById("admin-panel").classList.remove("hidden");
+    document.getElementById("next-seq-input").value = nextSeq;
+    renderUsersTable();
+  } else {
+    document.getElementById("admin-panel").classList.add("hidden");
+  }
+
+  resetHawalaForm();
+  renderHawalaTable();
+  updateSummaries();
+}
+
+// Admin Controls
+function updateSequenceNumber() {
+  if (currentUser.role !== "admin") return;
+  const val = parseInt(document.getElementById("next-seq-input").value);
+  if (isNaN(val) || val < 1) {
+    alert("مهرباني وکړئ سم نمبر ولیکئ.");
+    return;
+  }
+  nextSeq = val;
+  saveData();
+  resetHawalaForm();
+  alert(`د راتلونکې حوالې نمبر ${nextSeq} ته تنظیم شو.`);
+}
+
+function renderUsersTable() {
+  const tbody = document.getElementById("users-table-body");
+  tbody.innerHTML = "";
+  users.forEach(user => {
+    if (user.role === "admin") return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${user.name}</td>
+      <td>${user.email}</td>
+      <td>${user.active ? '<span style="color:green;font-weight:bold;">فعال</span>' : '<span style="color:red;">غیرفعال</span>'}</td>
+      <td>
+        <button class="btn btn-sm ${user.active ? 'btn-warning' : 'btn-success'}" onclick="toggleUserStatus(${user.id})">
+          ${user.active ? 'غیرفعالول' : 'تایید او فعالول'}
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleUserStatus(userId) {
+  const user = users.find(u => u.id === userId);
+  if (user) {
+    user.active = !user.active;
+    saveData();
+    renderUsersTable();
+  }
+}
+
+// Hawala CRUD Operations
+function resetHawalaForm() {
+  document.getElementById("hawala-form").reset();
+  document.getElementById("edit-id").value = "";
+  document.getElementById("hawala-number").value = nextSeq;
+  document.getElementById("display-seq-num").textContent = nextSeq;
+  document.getElementById("form-title").innerHTML = `نوې حواله ثبتول (نمبر: <span id="display-seq-num">${nextSeq}</span>)`;
+  document.getElementById("save-btn").textContent = "حواله ثبتول";
+  document.getElementById("cancel-edit-btn").classList.add("hidden");
+  document.getElementById("date-input").valueAsDate = new Date();
+}
+
+function saveHawala(e) {
+  e.preventDefault();
+  const editId = document.getElementById("edit-id").value;
+  const number = parseInt(document.getElementById("hawala-number").value);
+  const sender = document.getElementById("sender-name").value.trim();
+  const receiver = document.getElementById("receiver-name").value.trim();
+  const province = document.getElementById("province-select").value;
+  const amount = parseFloat(document.getElementById("amount-input").value);
+  const currency = document.getElementById("currency-select").value;
+  const date = document.getElementById("date-input").value;
+  const notes = document.getElementById("notes-input").value.trim();
+
+  if (editId) {
+    const index = hawalas.findIndex(h => h.id === parseInt(editId));
+    if (index !== -1) {
+      hawalas[index] = { ...hawalas[index], sender, receiver, province, amount, currency, date, notes };
+    }
+  } else {
+    hawalas.unshift({
+      id: Date.now(),
+      number,
+      sender,
+      receiver,
+      province,
+      amount,
+      currency,
+      date,
+      notes,
+      createdBy: currentUser.name
+    });
+    nextSeq = number + 1;
+    if (currentUser.role === "admin") {
+      document.getElementById("next-seq-input").value = nextSeq;
+    }
+  }
+
+  saveData();
+  resetHawalaForm();
+  renderHawalaTable();
+  updateSummaries();
+}
+
+function editHawala(id) {
+  const h = hawalas.find(item => item.id === id);
+  if (!h) return;
+
+  document.getElementById("edit-id").value = h.id;
+  document.getElementById("hawala-number").value = h.number;
+  document.getElementById("sender-name").value = h.sender;
+  document.getElementById("receiver-name").value = h.receiver;
+  document.getElementById("province-select").value = h.province;
+  document.getElementById("amount-input").value = h.amount;
+  document.getElementById("currency-select").value = h.currency;
+  document.getElementById("date-input").value = h.date;
+  document.getElementById("notes-input").value = h.notes;
+
+  document.getElementById("form-title").textContent = `د حوالې سمون (نمبر: ${h.number})`;
+  document.getElementById("save-btn").textContent = "بدلون خوندي کول";
+  document.getElementById("cancel-edit-btn").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteHawala(id) {
+  if (confirm("ایا ډاډه یاست چې دا حواله حذف کړئ؟")) {
+    hawalas = hawalas.filter(h => h.id !== id);
+    saveData();
+    renderHawalaTable();
+    updateSummaries();
+  }
+}
+
+// Search & Filtering
+function filterCurrency(currency, btn) {
+  currentCurrencyFilter = currency;
+  document.querySelectorAll(".c-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderHawalaTable();
+}
+
+function renderHawalaTable() {
+  const query = document.getElementById("search-input").value.trim().toLowerCase();
+  const tbody = document.getElementById("hawala-table-body");
+  tbody.innerHTML = "";
+
+  const filtered = hawalas.filter(h => {
+    const matchesCurrency = currentCurrencyFilter === "ALL" || h.currency === currentCurrencyFilter;
+    const matchesSearch =
+      h.number.toString().includes(query) ||
+      h.sender.toLowerCase().includes(query) ||
+      h.receiver.toLowerCase().includes(query) ||
+      h.province.toLowerCase().includes(query) ||
+      (h.notes && h.notes.toLowerCase().includes(query));
+    return matchesCurrency && matchesSearch;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;">هیڅ حواله ونه موندل شوه.</td></tr>';
+    return;
+  }
+
+  filtered.forEach(h => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>#${h.number}</strong></td>
+      <td>${h.sender}</td>
+      <td>${h.receiver}</td>
+      <td>${h.province}</td>
+      <td><strong>${h.amount.toLocaleString()}</strong></td>
+      <td>${h.currency}</td>
+      <td>${h.date}</td>
+      <td>${h.notes || "-"}</td>
+      <td>
+        <button class="btn btn-warning btn-sm" onclick="editHawala(${h.id})">سمون</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteHawala(${h.id})">حذف</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateSummaries() {
+  const totals = { AFN: 0, USD: 0, EUR: 0 };
+  const counts = { AFN: 0, USD: 0, EUR: 0 };
+
+  hawalas.forEach(h => {
+    if (totals[h.currency] !== undefined) {
+      totals[h.currency] += h.amount;
+      counts[h.currency] += 1;
+    }
+  });
+
+  document.getElementById("total-afn").textContent = `${totals.AFN.toLocaleString()} AFN`;
+  document.getElementById("count-afn").textContent = `${counts.AFN} حوالې`;
+
+  document.getElementById("total-usd").textContent = `${totals.USD.toLocaleString()} USD`;
+  document.getElementById("count-usd").textContent = `${counts.USD} حوالې`;
+
+  document.getElementById("total-eur").textContent = `${totals.EUR.toLocaleString()} EUR`;
+  document.getElementById("count-eur").textContent = `${counts.EUR} حوالې`;
+}
