@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const provinces=["کابل","کاپیسا","پروان","پنجشېر","بغلان","بدخشان","تخار","کندز","سمنگان","بلخ","جوزجان","فاریاب","سرپل","غور","بادغیس","هرات","فراه","نیمروز","هلمند","کندهار","زابل","ارزګان","دایکندي","بامیان","غزني","پکتیکا","پکتیا","خوست","لوګر","میدان وردګ","ننګرهار","لغمان","کنړ","نورستان"];
 provinces.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;$("province").append(o)});
 let user=null, isAdmin=false, officeNumber="", records=[], unsub=null;
-const ADMIN_UID=""; // د لومړي مدیر له ننوتلو وروسته UID دلته ولیکئ او Netlify ته بیا پورته کړئ.
+const ADMIN_UID="QlX8pXtXJqPosGc38elQ3WGvMlL2"; // د لومړي مدیر له ننوتلو وروسته UID دلته ولیکئ او Netlify ته بیا پورته کړئ.
 const today=()=>new Date().toISOString().slice(0,10); $("date").value=today();
 function msg(id,t){$(id).textContent=t}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
