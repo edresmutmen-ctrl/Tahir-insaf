@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#145c45"><title>طاهر انصاف | د حوالو دفتر</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#17352c;background:#f3f7f5}*{box-sizing:border-box}
+body{margin:0}.wrap{max-width:760px;margin:auto;padding:14px}.top{background:#145c45;color:white;padding:18px;border-radius:16px;margin-bottom:12px}
+h1{font-size:21px;margin:0 0 6px}.sub{font-size:13px;opacity:.9}.card{background:white;border:1px solid #dce9e2;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #17352c0b}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:9px 0}label{display:block;font-size:13px;margin-bottom:5px;color:#38594d}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbdcd3;border-radius:9px;font:inherit;background:white;min-width:0}
+button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:bold;background:#145c45;color:white;cursor:pointer}
+button.secondary{background:#e8f1ec;color:#145c45}button.danger{background:#a33131}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.tabs{display:flex;gap:7px;overflow:auto}.tabs button{white-space:nowrap}.tabs button.active{background:#d5e9dd;color:#145c45}
+.hidden{display:none!important}.muted{color:#647b70;font-size:12px}.msg{padding:9px;border-radius:8px;background:#edf5ef;margin:8px 0;font-size:13px;white-space:pre-wrap}
+.record{border:1px solid #dce9e2;border-radius:10px;padding:11px;margin:9px 0}.recordhead{display:flex;justify-content:space-between;gap:8px;font-weight:bold;color:#145c45}.details{font-size:13px;line-height:1.9;margin:8px 0}.pill{font-size:11px;background:#eaf3ed;padding:3px 7px;border-radius:20px}
+#recaptcha-container{margin:8px 0}.print-only{display:none}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:9px}.card{padding:11px}}
+@media print{body{background:white}.no-print{display:none!important}.print-only{display:block}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:0}.record{break-inside:avoid}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><h1>طاهر انصاف — د حوالو دفتر</h1><div class="sub">د حوالو ثبت، لټون، شریکول او چاپ</div></header>
+<section id="login" class="card">
+<h2>د کارکوونکي ننوتل</h2>
+<div class="field"><label>Gmail</label><input id="loginEmail" type="email" placeholder="name@gmail.com" dir="ltr" autocomplete="username"></div>
+<div class="field"><label>پاسورډ</label><input id="loginPassword" type="password" placeholder="لږ تر لږه ۶ توري" dir="ltr" autocomplete="current-password"></div>
+<div class="row"><button id="loginBtn">ننوتل</button><button id="registerBtn" class="secondary">نوی حساب جوړول</button></div>
+<div id="loginMsg" class="msg">د Gmail له لارې ننوتل. نوی حساب به د مدیر تر منظورۍ پورې انتظار کوي.</div>
+</section>
+<section id="app" class="hidden">
+<div class="card no-print"><div class="row" style="align-items:center"><div id="who" style="flex:2"></div><button class="secondary" id="logout">وتل</button></div></div>
+<nav class="tabs no-print"><button class="active" data-tab="newPanel">نوې حواله</button><button data-tab="listPanel">د حوالو لیست</button><button data-tab="settingsPanel">تنظیمات</button><button data-tab="teamPanel">کارکوونکي</button></nav>
+<section id="newPanel" class="card panel">
+<h2>د حوالې ثبت</h2><div class="msg">حواله نمبر: <b id="nextRef">—</b></div>
+<form id="hawalaForm">
+<div class="grid">
+<div class="field"><label>نېټه</label><input id="date" type="date" required></div>
+<div class="field"><label>لېږونکی</label><input id="sender" required></div>
+<div class="field"><label>اخیستونکی</label><input id="receiver" required></div>
+<div class="field"><label>ولایت</label><select id="province" required><option value="">ولایت وټاکئ</option></select></div>
+<div class="field"><label>پیسې</label><select id="currency"><option value="USD">ډالر (USD)</option><option value="EUR">یورو (EUR)</option><option value="AFN">افغانۍ (AFN)</option></select></div>
+<div class="field"><label>مبلغ</label><input id="amount" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>کمېشن</label><input id="commission" type="number" min="0" step="0.01" value="0"></div>
+</div><button type="submit" id="saveHawala">حواله ثبت کړه</button><div id="formMsg" class="msg"></div>
+</form></section>
+<section id="listPanel" class="card panel hidden"><h2>د حوالو لیست</h2><input id="search" placeholder="د نمبر، نوم یا ولایت له مخې لټون"><div id="records"></div></section>
+<section id="settingsPanel" class="card panel hidden"><h2>د دفتر تنظیمات</h2><div class="field"><label>د دفتر ټیلیفون نمبر (یوازې یو ځل ثبت)</label><input id="officePhone" type="tel" placeholder="+93..." dir="ltr"></div><button id="saveOffice">د دفتر نمبر خوندي کړه</button><div id="settingsMsg" class="msg"></div><p class="muted">دا نمبر به په هر رسید کې په اتومات ډول ښکاري. بدلول یې یوازې مدیر کولای شي.</p></section>
+<section id="teamPanel" class="card panel hidden"><h2>د کارکوونکو منظوري</h2><div class="muted">یوازې مدیر کولای شي کارکوونکي منظور یا بند کړي.</div><div id="teamList"></div></section>
+</section>
+<div id="printArea" class="print-only"></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));</script>
+</body></html>
