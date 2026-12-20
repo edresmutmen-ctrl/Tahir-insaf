@@ -2,220 +2,1222 @@
 <html lang="ps" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>طاهر انصاف — د حوالو دفتر مدیریت سیسټم</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#14532d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>طاهر انصاف - د حوالو اپلیکیشن</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary-green: #14532d;
+      --button-green: #15803d;
+      --button-green-hover: #166534;
+      --clear-gray: #4b5563;
+      --clear-gray-hover: #374151;
+      --bg-gray: #f3f4f6;
+      --card-white: #ffffff;
+      --border-gray: #d1d5db;
+      --text-dark: #111827;
+      --text-muted: #4b5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-gray);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      width: 100%;
+      background-color: var(--primary-green);
+      color: #ffffff;
+      text-align: center;
+      padding: 22px 16px 26px;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #d1fae5;
+      margin-bottom: 12px;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .office-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #4ade80;
+      display: inline-block;
+    }
+
+    .sync-dot.local {
+      background-color: #fbbf24;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--card-white);
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e5e7eb;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-gray);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-dark);
+      background-color: #ffffff;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--button-green);
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.15);
+    }
+
+    .form-control[readonly] {
+      background-color: #f9fafb;
+      color: #14532d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .num-input {
+      text-align: left;
+      direction: ltr;
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--button-green);
+      flex: 1;
+      max-width: 190px;
+    }
+
+    .btn-secondary {
+      background-color: var(--clear-gray);
+      min-width: 95px;
+    }
+
+    .btn-google {
+      background-color: #ffffff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      width: 100%;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .total-box {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .total-box .currency-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .total-box .currency-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-green);
+      direction: ltr;
+    }
+
+    .search-box {
+      width: 100%;
+      height: 40px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-gray);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .record-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      background-color: #fafafa;
+      font-size: 13px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #d1d5db;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--primary-green);
+      font-size: 14px;
+    }
+
+    .record-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      color: #374151;
+    }
+
+    .staff-tag {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #4b5563;
+      background: #e5e7eb;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .record-amounts {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .badge-amt {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .record-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-receipt { background-color: #dcfce7; color: #166534; }
+    .btn-print { background-color: #dbeafe; color: #1e40af; }
+    .btn-edit { background-color: #fef3c7; color: #92400e; }
+    .btn-delete { background-color: #fee2e2; color: #991b1b; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .receipt-paper {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 14px;
+      border-bottom: 1px dotted #e5e7eb;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 6px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .team-member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: #f3f4f6;
+      border-radius: 8px 8px 0 0;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: #4b5563;
+    }
+
+    .tab-btn.active {
+      background: #14532d;
+      color: #ffffff;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        display: flex !important;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 20px;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Login & Registration View -->
-  <div id="auth-container" class="auth-wrapper">
-    <div class="auth-card">
-      <div class="brand-header">
-        <h1>طاهر انصاف</h1>
-        <p>د حوالو دفتر د مدیریت عصري سیسټم</p>
+  <header class="header">
+    <h1>طاهر انصاف</h1>
+    <p>د حوالو ثبت او رسید (ټیمي اپلیکیشن)</p>
+    <div class="header-badges">
+      <div class="office-badge" onclick="openAdminModal('office')">
+        <span>د دفتر نمبر:</span>
+        <span id="headerOfficeNo" dir="ltr">نه دی ثبت شوی</span>
+        <span>🔒</span>
       </div>
+      <div class="office-badge" onclick="openAdminModal('team')">
+        <span class="sync-dot local" id="syncDot"></span>
+        <span id="headerUserBadge">ننوتل (Gmail)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Screen -->
+  <main class="container" id="loginScreen">
+    <section class="card" style="text-align: center; padding: 28px 20px;">
+      <div style="font-size: 40px; margin-bottom: 8px;">🏢</div>
+      <h2 class="card-title" style="margin-bottom: 8px;">د ټیم غړو ننوتل</h2>
+      <p style="font-size: 13px; color: #4b5563; margin-bottom: 20px; line-height: 1.6;">
+        په دې اپلیکیشن کې څو نفره په یو وخت کار کولای شي. د خپل مجاز شوي <strong>Gmail</strong> او پټنوم په وسیله داخل شئ ترڅو ثبت شوې حوالې ټولو همکارانو ته وښودل شي.
+      </p>
+
+      <form onsubmit="handleEmailLogin(event)" style="text-align: right;">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="loginGmail">ستاسو جی میل (Gmail):</label>
+          <input type="email" id="loginGmail" class="form-control num-input" placeholder="admin@gmail.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="loginPassword">پټنوم (Password):</label>
+          <input type="password" id="loginPassword" class="form-control num-input" placeholder="••••" required>
+        </div>
+        <div class="error-msg" id="loginError" style="margin-bottom: 12px;"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; max-width: 100%;">په جی میل داخلېدل</button>
+      </form>
+
+      <div style="margin: 16px 0; font-size: 12px; color: #9ca3af;">یا</div>
+
+      <button type="button" class="btn btn-google" onclick="handleGooglePopupLogin()">
+        <span>🔵</span>
+        <span>د Google / Gmail حساب سره مستقیم ننوتل</span>
+      </button>
+
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #4b5563;">
+        د آنلاین همغږۍ (Cloud Sync) تنظیمولو لپاره <a href="#" onclick="openAdminModal('cloud'); return false;" style="color: #15803d; font-weight: 700;">دلته کلیک وکړئ</a>.
+      </div>
+    </section>
+  </main>
+
+  <!-- Main App Screen -->
+  <main class="container" id="appScreen" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 10px 14px; border-radius: 12px; border: 1px solid #e5e7eb; font-size: 13px;">
+      <div>
+        <span style="color: #4b5563;">کارکوونکی:</span>
+        <strong id="activeUserEmail" dir="ltr" style="color: #14532d;">user@gmail.com</strong>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn-sm" style="background:#ecfdf5; color:#14532d;" onclick="openAdminModal('team')">👥 ټیم</button>
+        <button type="button" class="btn-sm" style="background:#fee2e2; color:#991b1b;" onclick="logoutUser()">وتل</button>
+      </div>
+    </div>
+
+    <!-- New / Edit Hawala Card -->
+    <section class="card" id="formCard">
+      <div class="card-header">
+        <h2 class="card-title" id="formTitle">نوې حواله</h2>
+        <span id="editBadge" style="display:none; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:8px; font-size:12px; font-weight:700;">د سمون (Edit) حالت</span>
+      </div>
+
+      <form id="hawalaForm" onsubmit="saveHawala(event)">
+        <input type="hidden" id="editingId" value="">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="serialNo">مسلسل حواله نمبر</label>
+            <input type="text" id="serialNo" class="form-control num-input" value="0001" required>
+          </div>
+
+          <div class="form-group">
+            <label for="hawalaDate">نېټه</label>
+            <input type="date" id="hawalaDate" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="sender">لېږونکی</label>
+            <input type="text" id="sender" class="form-control" placeholder="نوم ولیکئ" required>
+          </div>
+
+          <div class="form-group">
+            <label for="receiver">اخيستونکی</label>
+            <input type="text" id="receiver" class="form-control" placeholder="نوم ولیکئ" required>
+          </div>
+
+          <div class="form-group">
+            <label for="province">ولایت</label>
+            <select id="province" class="form-control">
+              <option value="کابل" selected>کابل</option>
+              <option value="ننګرهار">ننګرهار</option>
+              <option value="کندهار">کندهار</option>
+              <option value="هرات">هرات</option>
+              <option value="بلخ">بلخ</option>
+              <option value="کندز">کندز</option>
+              <option value="خوست">خوست</option>
+              <option value="پکتیا">پکتیا</option>
+              <option value="پکتیکا">پکتیکا</option>
+              <option value="غزني">غزني</option>
+              <option value="هلمند">هلمند</option>
+              <option value="لغمان">لغمان</option>
+              <option value="کونړ">کونړ</option>
+              <option value="نورستان">نورستان</option>
+              <option value="بغلان">بغلان</option>
+              <option value="تخار">تخار</option>
+              <option value="بدخشان">بدخشان</option>
+              <option value="پروان">پروان</option>
+              <option value="کاپیسا">کاپیسا</option>
+              <option value="پنجشیر">پنجشیر</option>
+              <option value="لوګر">لوګر</option>
+              <option value="میدان وردګ">میدان وردګ</option>
+              <option value="بامیان">بامیان</option>
+              <option value="دایکندي">دایکندي</option>
+              <option value="فراه">فراه</option>
+              <option value="نیمروز">نیمروز</option>
+              <option value="بادغیس">بادغیس</option>
+              <option value="غور">غور</option>
+              <option value="فاریاب">فاریاب</option>
+              <option value="جوزجان">جوزجان</option>
+              <option value="سرپل">سرپل</option>
+              <option value="سمنګان">سمنګان</option>
+              <option value="ارزګان">ارزګان</option>
+              <option value="زابل">زابل</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="officeNoInput">د دفتر نمبر 🔒</label>
+            <input type="text" id="officeNoInput" class="form-control num-input" placeholder="پاسورډ سره ثبت کړئ" readonly onclick="openAdminModal('office')">
+          </div>
+
+          <div class="form-group">
+            <label for="euroAmount">یورو (€)</label>
+            <input type="number" id="euroAmount" class="form-control num-input" value="0" min="0" step="any">
+          </div>
+
+          <div class="form-group">
+            <label for="euroCommission">یورو کمېشن</label>
+            <input type="number" id="euroCommission" class="form-control num-input" value="0" min="0" step="any">
+          </div>
+
+          <div class="form-group">
+            <label for="dollarAmount">ډالر ($)</label>
+            <input type="number" id="dollarAmount" class="form-control num-input" value="0" min="0" step="any">
+          </div>
+
+          <div class="form-group">
+            <label for="afnAmount">افغانۍ (AFN)</label>
+            <input type="number" id="afnAmount" class="form-control num-input" value="0" min="0" step="any">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="submitBtn">حواله ثبت کړه</button>
+          <button type="button" class="btn btn-secondary" onclick="resetForm()">پاکول</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Total Summary Card -->
+    <section class="card">
+      <div class="card-header" style="margin-bottom: 4px;">
+        <h2 class="card-title">ټولیز حساب</h2>
+        <span style="font-size: 13px; color: var(--text-muted);" id="totalCount">0 حوالې</span>
+      </div>
+      <div class="totals-grid">
+        <div class="total-box">
+          <div class="currency-label">یورو (€)</div>
+          <div class="currency-val" id="sumEuro">0</div>
+        </div>
+        <div class="total-box">
+          <div class="currency-label">ډالر ($)</div>
+          <div class="currency-val" id="sumDollar">0</div>
+        </div>
+        <div class="total-box">
+          <div class="currency-label">افغانۍ (AFN)</div>
+          <div class="currency-val" id="sumAfn">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registered Hawalas List -->
+    <section class="card" id="recordsSection" style="display: none;">
+      <div class="card-header" style="margin-bottom: 10px;">
+        <h2 class="card-title">ثبت شوې حوالې (د ټیم ګډ لېست)</h2>
+      </div>
+      <input type="text" id="searchInput" class="search-box" placeholder="د حواله نمبر، لېږونکي، اخيستونکي یا کارکوونکي لټون..." oninput="renderRecords()">
+      <div class="records-list" id="recordsList"></div>
+    </section>
+  </main>
+
+  <!-- Admin & Team Settings Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom: 10px; font-size: 18px; color: #14532d;">د مدیر او ټیم تنظیمات 🔒</h3>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchAuthTab('login')">ننوتل (Login)</button>
-        <button class="tab-btn" onclick="switchAuthTab('register')">نوی حساب جوړول</button>
+        <button type="button" class="tab-btn active" id="tabBtnOffice" onclick="switchAdminTab('office')">د دفتر نمبر</button>
+        <button type="button" class="tab-btn" id="tabBtnTeam" onclick="switchAdminTab('team')">د ټیم غړي</button>
+        <button type="button" class="tab-btn" id="tabBtnCloud" onclick="switchAdminTab('cloud')">آنلاین وصل (Cloud)</button>
       </div>
 
-      <!-- Login Form -->
-      <form id="login-form" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label>د کارکوونکي Gmail</label>
-          <input type="email" id="login-email" placeholder="example@gmail.com" required>
-        </div>
-        <div class="form-group">
-          <label>پاسورډ</label>
-          <input type="password" id="login-password" placeholder="••••••••" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-100">سیسټم ته ننوتل</button>
-        <div class="demo-hint">
-          <small><strong>د مدیر حساب:</strong> admin@tahirinsaf.com | <strong>پاسورډ:</strong> admin123</small>
-        </div>
-      </form>
+      <div class="form-group" style="margin-bottom: 12px; background: #fefce8; padding: 10px; border-radius: 10px; border: 1px solid #fef08a;">
+        <label for="adminPassInput">د مدیر پاسورډ (اصلي: 1234):</label>
+        <input type="password" id="adminPassInput" class="form-control num-input" placeholder="••••">
+        <div class="error-msg" id="passError">د مدیر پاسورډ غلط دی!</div>
+      </div>
 
-      <!-- Register Form -->
-      <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
-        <div class="form-group">
-          <label>بشپړ نوم</label>
-          <input type="text" id="reg-name" placeholder="د کارکوونکي نوم" required>
+      <div id="tabOffice">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="modalOfficeInput">د دفتر نمبر:</label>
+          <input type="text" id="modalOfficeInput" class="form-control num-input" placeholder="0700000000">
         </div>
-        <div class="form-group">
-          <label>د کارکوونکي Gmail</label>
-          <input type="email" id="reg-email" placeholder="staff@gmail.com" required>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="newAdminPassInput">د مدیر نوی پاسورډ (اختیاري):</label>
+          <input type="password" id="newAdminPassInput" class="form-control num-input" placeholder="لږ تر لږه ۴ توري">
         </div>
-        <div class="form-group">
-          <label>پاسورډ</label>
-          <input type="password" id="reg-password" placeholder="پاسورډ وټاکئ" required>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveOfficeSettings()">ثبتول</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAdminModal()">بندول</button>
         </div>
-        <button type="submit" class="btn btn-success w-100">د حساب غوښتنه لېږل</button>
-      </form>
-      <div id="auth-message" class="alert hidden"></div>
+      </div>
+
+      <div id="tabTeam" style="display: none;">
+        <p style="font-size: 12px; color: #4b5563; margin-bottom: 10px;">
+          دلته د هغو همکارانو <strong>Gmail</strong> او پټنوم اضافه کړئ چې اجازه لري اپلیکیشن ته داخل شي:
+        </p>
+        <div class="form-grid" style="margin-bottom: 10px;">
+          <div class="form-group">
+            <label>د همکار جی میل:</label>
+            <input type="email" id="newMemberEmail" class="form-control num-input" placeholder="staff@gmail.com">
+          </div>
+          <div class="form-group">
+            <label>پټنوم:</label>
+            <input type="text" id="newMemberPass" class="form-control num-input" placeholder="123456">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="width: 100%; max-width: 100%; margin-bottom: 14px;" onclick="addTeamMember()">+ همکار اضافه کړه</button>
+
+        <div id="teamMembersList" style="max-height: 160px; overflow-y: auto;"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="closeAdminModal()">بندول</button>
+        </div>
+      </div>
+
+      <div id="tabCloud" style="display: none;">
+        <p style="font-size: 12px; color: #4b5563; margin-bottom: 10px; line-height: 1.5;">
+          د بېلابېلو موبایلونو او کمپیوټرونو ترمنځ د ژوندۍ همغږۍ لپاره خپل د <strong>Firebase</strong> کوډ دلته پیسټ کړئ:
+        </p>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Firebase Config (JSON):</label>
+          <textarea id="firebaseConfigInput" rows="5" class="form-control num-input" style="height: auto; font-size: 12px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveFirebaseConfig()">وصلول</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAdminModal()">بندول</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Main Dashboard View -->
-  <div id="dashboard-container" class="hidden">
-    <header class="navbar">
-      <div class="nav-brand">
-        <h2>طاهر انصاف — د حوالو دفتر</h2>
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-box">
+      <div class="receipt-paper" id="receiptContent"></div>
+      <div class="btn-row no-print">
+        <button type="button" class="btn btn-primary" onclick="window.print()">چاپ (Print)</button>
+        <button type="button" class="btn btn-secondary" onclick="closeReceiptModal()">بندول</button>
       </div>
-      <div class="nav-user">
-        <span id="current-user-info"></span>
-        <button class="btn btn-danger btn-sm" onclick="logout()">وتل (Logout)</button>
-      </div>
-    </header>
-
-    <div class="main-content">
-      <!-- Admin Controls Section (Visible only to Admin) -->
-      <section id="admin-panel" class="card admin-section hidden">
-        <div class="card-header">
-          <h3>د مدیر ځانګړې برخه (Admin Panel)</h3>
-        </div>
-        <div class="admin-grid">
-          <!-- Sequence Number Control -->
-          <div class="admin-box">
-            <h4>د حوالې مسلسل نمبر تنظیم</h4>
-            <p class="text-muted">راتلونکې حواله به له دې نمبر څخه پیل شي:</p>
-            <div class="inline-form">
-              <input type="number" id="next-seq-input" min="1" value="1">
-              <button class="btn btn-primary" onclick="updateSequenceNumber()">تنظیمول</button>
-            </div>
-          </div>
-
-          <!-- User Approval Management -->
-          <div class="admin-box">
-            <h4>د کارکوونکو حسابونه تایید او فعالول</h4>
-            <div class="table-responsive">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>نوم</th>
-                    <th>Gmail</th>
-                    <th>حالت</th>
-                    <th>کړنه</th>
-                  </tr>
-                </thead>
-                <tbody id="users-table-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Currency Summary Cards -->
-      <section class="summary-grid">
-        <div class="summary-card afn-card">
-          <h4>افغانۍ (AFN)</h4>
-          <p class="amount" id="total-afn">0 AFN</p>
-          <span class="badge" id="count-afn">0 حوالې</span>
-        </div>
-        <div class="summary-card usd-card">
-          <h4>ډالر (USD)</h4>
-          <p class="amount" id="total-usd">0 USD</p>
-          <span class="badge" id="count-usd">0 حوالې</span>
-        </div>
-        <div class="summary-card eur-card">
-          <h4>یورو (EUR)</h4>
-          <p class="amount" id="total-eur">0 EUR</p>
-          <span class="badge" id="count-eur">0 حوالې</span>
-        </div>
-      </section>
-
-      <!-- Remittance Entry Form -->
-      <section class="card">
-        <div class="card-header">
-          <h3 id="form-title">نوې حواله ثبتول (نمبر: <span id="display-seq-num">1</span>)</h3>
-        </div>
-        <form id="hawala-form" onsubmit="saveHawala(event)">
-          <input type="hidden" id="edit-id">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>د حوالې نمبر</label>
-              <input type="number" id="hawala-number" readonly>
-            </div>
-            <div class="form-group">
-              <label>د لېږونکي نوم</label>
-              <input type="text" id="sender-name" placeholder="د لېږونکي بشپړ نوم" required>
-            </div>
-            <div class="form-group">
-              <label>د اخیستونکي نوم</label>
-              <input type="text" id="receiver-name" placeholder="د اخیستونکي بشپړ نوم" required>
-            </div>
-            <div class="form-group">
-              <label>ولایت (ټول ۳۴ ولایتونه)</label>
-              <select id="province-select" required></select>
-            </div>
-            <div class="form-group">
-              <label>د پیسو اندازه</label>
-              <input type="number" id="amount-input" step="0.01" min="1" placeholder="مقدار ولیکئ" required>
-            </div>
-            <div class="form-group">
-              <label>د پیسو ډول (اسعار)</label>
-              <select id="currency-select" required>
-                <option value="AFN">افغانۍ (AFN)</option>
-                <option value="USD">ډالر (USD)</option>
-                <option value="EUR">یورو (EUR)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>نېټه</label>
-              <input type="date" id="date-input" required>
-            </div>
-            <div class="form-group">
-              <label>ملاحظات / تفصیل</label>
-              <input type="text" id="notes-input" placeholder="اختیاري یادښت">
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="save-btn">حواله ثبتول</button>
-            <button type="button" class="btn btn-secondary hidden" id="cancel-edit-btn" onclick="resetHawalaForm()">لغوه کول</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Search & Filter & Currency Tabs -->
-      <section class="card">
-        <div class="card-header flex-between">
-          <h3>د حوالو لېست او لټون</h3>
-          <div class="search-box">
-            <input type="text" id="search-input" onkeyup="renderHawalaTable()" placeholder="لټون د نمبر، نوم، یا ولایت له مخې...">
-          </div>
-        </div>
-
-        <!-- Currency Filter Tabs -->
-        <div class="currency-tabs">
-          <button class="c-tab active" onclick="filterCurrency('ALL', this)">ټولې حوالې</button>
-          <button class="c-tab" onclick="filterCurrency('AFN', this)">افغانۍ (AFN)</button>
-          <button class="c-tab" onclick="filterCurrency('USD', this)">ډالر (USD)</button>
-          <button class="c-tab" onclick="filterCurrency('EUR', this)">یورو (EUR)</button>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>نمبر</th>
-                <th>لېږونکی</th>
-                <th>اخیستونکی</th>
-                <th>ولایت</th>
-                <th>مقدار</th>
-                <th>اسعار</th>
-                <th>نېټه</th>
-                <th>ملاحظات</th>
-                <th>کړنې</th>
-              </tr>
-            </thead>
-            <tbody id="hawala-table-body"></tbody>
-          </table>
-        </div>
-      </section>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let hawalas = JSON.parse(localStorage.getItem('tahir_insaf_hawalas') || '[]');
+    let savedOfficeNo = localStorage.getItem('tahir_insaf_office_no') || '';
+    let adminPass = localStorage.getItem('tahir_insaf_admin_pass') || '1234';
+    let teamMembers = JSON.parse(localStorage.getItem('tahir_insaf_team') || '[{"email":"admin@gmail.com","pass":"1234","role":"مدیر"}]');
+    let currentUser = JSON.parse(localStorage.getItem('tahir_insaf_current_user') || 'null');
+    let db = null;
+    let auth = null;
+    let isCloudConnected = false;
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('tahir_insaf_sync') : null;
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => {
+        if (event.data === 'updated') {
+          hawalas = JSON.parse(localStorage.getItem('tahir_insaf_hawalas') || '[]');
+          savedOfficeNo = localStorage.getItem('tahir_insaf_office_no') || '';
+          updateOfficeDisplay();
+          updateNextSerial();
+          renderRecords();
+        }
+      };
+    }
+
+    function init() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('hawalaDate').value = today;
+
+      initFirebaseIfConfigured();
+      updateOfficeDisplay();
+      checkAuthState();
+    }
+
+    function initFirebaseIfConfigured() {
+      const rawCfg = localStorage.getItem('tahir_insaf_firebase_cfg');
+      if (!rawCfg) return;
+      try {
+        const cfg = JSON.parse(rawCfg);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        db = firebase.firestore();
+        auth = firebase.auth();
+        isCloudConnected = true;
+
+        document.getElementById('syncDot').classList.remove('local');
+
+        db.collection('hawalas').orderBy('id', 'desc').onSnapshot((snapshot) => {
+          hawalas = snapshot.docs.map(doc => doc.data());
+          localStorage.setItem('tahir_insaf_hawalas', JSON.stringify(hawalas));
+          updateNextSerial();
+          renderRecords();
+        });
+
+        db.collection('settings').doc('office').onSnapshot((doc) => {
+          if (doc.exists && doc.data().officeNo !== undefined) {
+            savedOfficeNo = doc.data().officeNo;
+            localStorage.setItem('tahir_insaf_office_no', savedOfficeNo);
+            updateOfficeDisplay();
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+      }
+    }
+
+    function checkAuthState() {
+      if (currentUser) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'flex';
+        document.getElementById('activeUserEmail').textContent = currentUser.email;
+        document.getElementById('headerUserBadge').textContent = currentUser.email.split('@')[0];
+        updateNextSerial();
+        renderRecords();
+      } else {
+        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('appScreen').style.display = 'none';
+        document.getElementById('headerUserBadge').textContent = 'ننوتل (Gmail)';
+      }
+    }
+
+    function handleEmailLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginGmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value.trim();
+      const errEl = document.getElementById('loginError');
+
+      if (!email.endsWith('@gmail.com')) {
+        errEl.textContent = 'مهرباني وکړئ معتبر @gmail.com ادرس ولیکئ!';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const member = teamMembers.find(m => m.email.toLowerCase() === email && m.pass === pass);
+      if (!member) {
+        errEl.textContent = 'دا جی میل یا پټنوم د ټیم په لېست کې نشته! (اصلي مدیر: admin@gmail.com / 1234)';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      errEl.style.display = 'none';
+      currentUser = { email: member.email, role: member.role || 'همکار' };
+      localStorage.setItem('tahir_insaf_current_user', JSON.stringify(currentUser));
+      checkAuthState();
+    }
+
+    function handleGooglePopupLogin() {
+      const errEl = document.getElementById('loginError');
+      if (isCloudConnected && auth) {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then((res) => {
+          const email = res.user.email.toLowerCase();
+          const isAllowed = teamMembers.some(m => m.email.toLowerCase() === email);
+          if (!isAllowed) {
+            auth.signOut();
+            errEl.textContent = `جی میل (${email}) د ټیم په مجاز لېست کې نشته!`;
+            errEl.style.display = 'block';
+            return;
+          }
+          currentUser = { email: res.user.email, role: 'همکار' };
+          localStorage.setItem('tahir_insaf_current_user', JSON.stringify(currentUser));
+          checkAuthState();
+        }).catch(err => {
+          errEl.textContent = 'د Google ننوتلو ستونزه: ' + err.message;
+          errEl.style.display = 'block';
+        });
+      } else {
+        errEl.textContent = 'د مستقیم Google تڼۍ لپاره لومړی د مدیر تنظیماتو کې Firebase وصل کړئ، یا پورته خپل جی میل او پټنوم ولیکئ.';
+        errEl.style.display = 'block';
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('tahir_insaf_current_user');
+      if (auth) auth.signOut().catch(() => {});
+      checkAuthState();
+    }
+
+    function updateOfficeDisplay() {
+      document.getElementById('headerOfficeNo').textContent = savedOfficeNo || 'نه دی ثبت شوی';
+      document.getElementById('officeNoInput').value = savedOfficeNo;
+    }
+
+    function openAdminModal(tabName = 'office') {
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('newAdminPassInput').value = '';
+      document.getElementById('modalOfficeInput').value = savedOfficeNo;
+      document.getElementById('firebaseConfigInput').value = localStorage.getItem('tahir_insaf_firebase_cfg') || '';
+      document.getElementById('passError').style.display = 'none';
+      renderTeamList();
+      switchAdminTab(tabName);
+      document.getElementById('adminModal').classList.add('active');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('active');
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById('tabOffice').style.display = tab === 'office' ? 'block' : 'none';
+      document.getElementById('tabTeam').style.display = tab === 'team' ? 'block' : 'none';
+      document.getElementById('tabCloud').style.display = tab === 'cloud' ? 'block' : 'none';
+
+      document.getElementById('tabBtnOffice').classList.toggle('active', tab === 'office');
+      document.getElementById('tabBtnTeam').classList.toggle('active', tab === 'team');
+      document.getElementById('tabBtnCloud').classList.toggle('active', tab === 'cloud');
+    }
+
+    function verifyAdmin() {
+      const entered = document.getElementById('adminPassInput').value.trim();
+      const errEl = document.getElementById('passError');
+      if (entered !== adminPass) {
+        errEl.style.display = 'block';
+        return false;
+      }
+      errEl.style.display = 'none';
+      return true;
+    }
+
+    function saveOfficeSettings() {
+      if (!verifyAdmin()) return;
+      savedOfficeNo = document.getElementById('modalOfficeInput').value.trim();
+      const newPass = document.getElementById('newAdminPassInput').value.trim();
+
+      localStorage.setItem('tahir_insaf_office_no', savedOfficeNo);
+      if (newPass.length >= 4) {
+        adminPass = newPass;
+        localStorage.setItem('tahir_insaf_admin_pass', adminPass);
+      }
+
+      if (isCloudConnected && db) {
+        db.collection('settings').doc('office').set({ officeNo: savedOfficeNo }, { merge: true });
+      }
+      if (syncChannel) syncChannel.postMessage('updated');
+
+      updateOfficeDisplay();
+      closeAdminModal();
+    }
+
+    function renderTeamList() {
+      const container = document.getElementById('teamMembersList');
+      container.innerHTML = teamMembers.map((m, idx) => `
+        <div class="team-member-row">
+          <div>
+            <strong dir="ltr">${m.email}</strong>
+            <div style="font-size:11px; color:#6b7280;">پټنوم: <span dir="ltr">${m.pass}</span></div>
+          </div>
+          ${idx > 0 ? `<button type="button" class="btn-sm btn-delete" onclick="removeTeamMember(${idx})">لرې کول</button>` : '<span style="font-size:11px; color:#15803d; font-weight:700;">مدیر</span>'}
+        </div>
+      `).join('');
+    }
+
+    function addTeamMember() {
+      if (!verifyAdmin()) return;
+      const email = document.getElementById('newMemberEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('newMemberPass').value.trim();
+
+      if (!email || !email.endsWith('@gmail.com') || !pass) {
+        alert('مهرباني وکړئ معتبر @gmail.com او پټنوم ولیکئ.');
+        return;
+      }
+
+      if (teamMembers.some(m => m.email.toLowerCase() === email)) {
+        alert('دا جی میل مخکې ثبت شوی دی.');
+        return;
+      }
+
+      teamMembers.push({ email, pass, role: 'همکار' });
+      localStorage.setItem('tahir_insaf_team', JSON.stringify(teamMembers));
+      document.getElementById('newMemberEmail').value = '';
+      document.getElementById('newMemberPass').value = '';
+      renderTeamList();
+    }
+
+    function removeTeamMember(index) {
+      if (!verifyAdmin()) return;
+      teamMembers.splice(index, 1);
+      localStorage.setItem('tahir_insaf_team', JSON.stringify(teamMembers));
+      renderTeamList();
+    }
+
+    function saveFirebaseConfig() {
+      if (!verifyAdmin()) return;
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      if (!raw) {
+        localStorage.removeItem('tahir_insaf_firebase_cfg');
+        location.reload();
+        return;
+      }
+      try {
+        JSON.parse(raw);
+        localStorage.setItem('tahir_insaf_firebase_cfg', raw);
+        location.reload();
+      } catch (e) {
+        alert('د JSON بڼه سمه نه ده!');
+      }
+    }
+
+    function updateNextSerial() {
+      if (hawalas.length === 0) {
+        document.getElementById('serialNo').value = '0001';
+        return;
+      }
+      let maxNum = 0;
+      hawalas.forEach(h => {
+        const n = parseInt(h.serialNo, 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      document.getElementById('serialNo').value = String(maxNum + 1).padStart(4, '0');
+    }
+
+    function saveHawala(e) {
+      e.preventDefault();
+
+      const editingId = document.getElementById('editingId').value;
+      const itemData = {
+        id: editingId ? Number(editingId) : Date.now(),
+        serialNo: document.getElementById('serialNo').value.trim(),
+        date: document.getElementById('hawalaDate').value,
+        sender: document.getElementById('sender').value.trim(),
+        receiver: document.getElementById('receiver').value.trim(),
+        province: document.getElementById('province').value,
+        officeNo: savedOfficeNo,
+        euro: parseFloat(document.getElementById('euroAmount').value) || 0,
+        commission: parseFloat(document.getElementById('euroCommission').value) || 0,
+        dollar: parseFloat(document.getElementById('dollarAmount').value) || 0,
+        afn: parseFloat(document.getElementById('afnAmount').value) || 0,
+        createdBy: currentUser ? currentUser.email : 'admin@gmail.com'
+      };
+
+      if (editingId) {
+        const idx = hawalas.findIndex(h => h.id === Number(editingId));
+        if (idx !== -1) hawalas[idx] = itemData;
+      } else {
+        hawalas.unshift(itemData);
+      }
+
+      localStorage.setItem('tahir_insaf_hawalas', JSON.stringify(hawalas));
+
+      if (isCloudConnected && db) {
+        db.collection('hawalas').doc(String(itemData.id)).set(itemData);
+      }
+      if (syncChannel) syncChannel.postMessage('updated');
+
+      resetForm();
+      renderRecords();
+      showReceipt(itemData.id, false);
+    }
+
+    function editHawala(id) {
+      const h = hawalas.find(item => item.id === id);
+      if (!h) return;
+
+      document.getElementById('editingId').value = h.id;
+      document.getElementById('serialNo').value = h.serialNo;
+      document.getElementById('hawalaDate').value = h.date;
+      document.getElementById('sender').value = h.sender;
+      document.getElementById('receiver').value = h.receiver;
+      document.getElementById('province').value = h.province;
+      document.getElementById('officeNoInput').value = h.officeNo || savedOfficeNo;
+      document.getElementById('euroAmount').value = h.euro;
+      document.getElementById('euroCommission').value = h.commission;
+      document.getElementById('dollarAmount').value = h.dollar;
+      document.getElementById('afnAmount').value = h.afn;
+
+      document.getElementById('formTitle').textContent = `د حوالې سمون (#${h.serialNo})`;
+      document.getElementById('editBadge').style.display = 'inline-block';
+      document.getElementById('submitBtn').textContent = 'بدلون ثبت کړه';
+
+      document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('editingId').value = '';
+      document.getElementById('sender').value = '';
+      document.getElementById('receiver').value = '';
+      document.getElementById('province').value = 'کابل';
+      document.getElementById('officeNoInput').value = savedOfficeNo;
+      document.getElementById('euroAmount').value = '0';
+      document.getElementById('euroCommission').value = '0';
+      document.getElementById('dollarAmount').value = '0';
+      document.getElementById('afnAmount').value = '0';
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('hawalaDate').value = today;
+
+      document.getElementById('formTitle').textContent = 'نوې حواله';
+      document.getElementById('editBadge').style.display = 'none';
+      document.getElementById('submitBtn').textContent = 'حواله ثبت کړه';
+
+      updateNextSerial();
+    }
+
+    function deleteHawala(id) {
+      if (!confirm('آیا ډاډه یاست چې دا حواله ړنګه (Delete) کړئ؟')) return;
+      hawalas = hawalas.filter(h => h.id !== id);
+      localStorage.setItem('tahir_insaf_hawalas', JSON.stringify(hawalas));
+
+      if (isCloudConnected && db) {
+        db.collection('hawalas').doc(String(id)).delete();
+      }
+      if (syncChannel) syncChannel.postMessage('updated');
+
+      if (document.getElementById('editingId').value == id) {
+        resetForm();
+      } else {
+        updateNextSerial();
+      }
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const list = document.getElementById('recordsList');
+      const section = document.getElementById('recordsSection');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      let totalEuro = 0;
+      let totalDollar = 0;
+      let totalAfn = 0;
+
+      hawalas.forEach(h => {
+        totalEuro += h.euro;
+        totalDollar += h.dollar;
+        totalAfn += h.afn;
+      });
+
+      document.getElementById('totalCount').textContent = `${hawalas.length} حوالې`;
+      document.getElementById('sumEuro').textContent = totalEuro.toLocaleString();
+      document.getElementById('sumDollar').textContent = totalDollar.toLocaleString();
+      document.getElementById('sumAfn').textContent = totalAfn.toLocaleString();
+
+      if (hawalas.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+      const filtered = hawalas.filter(h =>
+        h.serialNo.toLowerCase().includes(query) ||
+        h.sender.toLowerCase().includes(query) ||
+        h.receiver.toLowerCase().includes(query) ||
+        h.province.toLowerCase().includes(query) ||
+        (h.createdBy && h.createdBy.toLowerCase().includes(query))
+      );
+
+      list.innerHTML = filtered.map(h => `
+        <div class="record-item">
+          <div class="record-top">
+            <span>حواله #${h.serialNo}</span>
+            <span>${h.date}</span>
+          </div>
+          <div class="record-details">
+            <div><strong>لېږونکی:</strong> ${h.sender}</div>
+            <div><strong>اخيستونکی:</strong> ${h.receiver}</div>
+            <div><strong>ولایت:</strong> ${h.province}</div>
+            <div><strong>دفتر نمبر:</strong> <span dir="ltr">${h.officeNo || savedOfficeNo || '-'}</span></div>
+          </div>
+          ${h.createdBy ? `<div class="staff-tag">ثبت کوونکی: <span dir="ltr">${h.createdBy}</span></div>` : ''}
+          <div class="record-amounts">
+            ${h.euro > 0 ? `<span class="badge-amt">یورو: €${h.euro}</span>` : ''}
+            ${h.commission > 0 ? `<span class="badge-amt">کمېشن: €${h.commission}</span>` : ''}
+            ${h.dollar > 0 ? `<span class="badge-amt">ډالر: $${h.dollar}</span>` : ''}
+            ${h.afn > 0 ? `<span class="badge-amt">افغانۍ: ${h.afn} AFN</span>` : ''}
+          </div>
+          <div class="record-actions">
+            <button class="btn-sm btn-receipt" onclick="showReceipt(${h.id}, false)">📄 رسید</button>
+            <button class="btn-sm btn-print" onclick="showReceipt(${h.id}, true)">🖨️ چاپ</button>
+            <button class="btn-sm btn-edit" onclick="editHawala(${h.id})">✏️ اېډېټ</button>
+            <button class="btn-sm btn-delete" onclick="deleteHawala(${h.id})">🗑️ ړنګول</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showReceipt(id, autoPrint) {
+      const h = hawalas.find(item => item.id === id);
+      if (!h) return;
+
+      const displayOffice = h.officeNo || savedOfficeNo;
+
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="receipt-header">
+          <h3 style="color: #14532d; font-size: 22px; font-weight: 700;">طاهر انصاف</h3>
+          <div style="font-size: 13px; color: #4b5563;">د حوالو رسمي رسید</div>
+          ${displayOffice ? `<div style="margin-top: 6px; font-weight: 700; font-size: 14px; color: #111827;">د دفتر نمبر: <span dir="ltr">${displayOffice}</span></div>` : ''}
+        </div>
+        <div class="receipt-row"><span>حواله نمبر:</span><strong>${h.serialNo}</strong></div>
+        <div class="receipt-row"><span>نېټه:</span><span>${h.date}</span></div>
+        <div class="receipt-row"><span>لېږونکی:</span><strong>${h.sender}</strong></div>
+        <div class="receipt-row"><span>اخيستونکی:</span><strong>${h.receiver}</strong></div>
+        <div class="receipt-row"><span>ولایت:</span><span>${h.province}</span></div>
+        ${h.euro > 0 ? `<div class="receipt-row"><span>یورو (€):</span><strong>€${h.euro}</strong></div>` : ''}
+        ${h.commission > 0 ? `<div class="receipt-row"><span>یورو کمېشن:</span><span>€${h.commission}</span></div>` : ''}
+        ${h.dollar > 0 ? `<div class="receipt-row"><span>ډالر ($):</span><strong>$${h.dollar}</strong></div>` : ''}
+        ${h.afn > 0 ? `<div class="receipt-row"><span>افغانۍ (AFN):</span><strong>${h.afn} AFN</strong></div>` : ''}
+        ${h.createdBy ? `<div style="margin-top: 10px; text-align: center; font-size: 11px; color: #6b7280;">ثبت کوونکی: <span dir="ltr">${h.createdBy}</span></div>` : ''}
+      `;
+      document.getElementById('receiptModal').classList.add('active');
+
+      if (autoPrint) {
+        setTimeout(() => {
+          window.print();
+        }, 250);
+      }
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.remove('active');
+    }
+
+    init();
+  </script>
 </body>
 </html>
