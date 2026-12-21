@@ -2,28 +2,33 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid == "QlX8pXtXJqPosGc38elQ3WGvMlL2"; }
-    function approved() {
+    function isAdmin() {
       return signedIn() && (
-        isAdmin() ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true)
+        request.auth.uid == "QlX8pXtXJqPosGc38elQ3WGvMlL2" ||
+        request.auth.token.email == "saifullahsafi788@gmail.com"
       );
     }
+
+    // هر Gmail حساب جوړولی شي؛ ټول ننوتلي کارکوونکي ګډ حوالې ویني.
     match /users/{uid} {
-      allow read: if approved() || (signedIn() && request.auth.uid == uid);
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid;
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
+
     match /hawalas/{id} {
-      allow read: if approved();
-      allow create: if approved() && request.resource.data.createdBy == request.auth.uid;
-      allow update: if approved() && (isAdmin() || resource.data.createdBy == request.auth.uid);
+      allow read, create: if signedIn();
+      allow update: if signedIn() && (resource.data.createdBy == request.auth.uid || isAdmin());
       allow delete: if isAdmin();
     }
+
     match /counters/{id} {
-      allow read, write: if approved();
+      allow read, write: if signedIn();
+    }
+
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
     }
   }
 }
