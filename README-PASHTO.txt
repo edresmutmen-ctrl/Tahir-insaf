@@ -1,19 +1,18 @@
-طاهر انصاف — نوې نسخه
+# طاهر انصاف — نوی اپلیکیشن
 
-دا ZIP د GitHub Pages لپاره جوړ شوی.
+## نصب او خپرول
+1. د GitHub په repository کې د `new-app` په نوم فولډر جوړ کړئ.
+2. د دې ZIP دننه `index.html` د `new-app/index.html` په نوم پورته کړئ.
+3. په Firebase Console کې Authentication > Sign-in method کې Google فعال کړئ.
+4. Authentication > Settings > Authorized domains کې `edresmutmen-ctrl.github.io` اضافه کړئ.
+5. Firestore Database > Rules ته د `firestore.rules` ټول متن کاپي او Publish کړئ.
+6. GitHub Pages باید د `main` branch او `/ (root)` څخه deploy وي.
+7. د خپرېدو لینک: https://edresmutmen-ctrl.github.io/Tahir-insaf/new-app/
 
-۱) د GitHub په ریپو کې زاړه فایلونه مه ګډوئ؛ نوی خالي ریپو جوړول غوره دي.
-۲) دا فایلونه د ریپو اصلي (root) برخه کې پورته کړئ:
-   index.html, app.js, style.css, firestore.rules, manifest.webmanifest, sw.js
-۳) Firebase Console > Authentication > Sign-in method کې Google فعال کړئ.
-۴) Authentication > Settings > Authorized domains کې د نوي GitHub Pages ډومېن اضافه کړئ.
-۵) Firestore Database > Rules ته لاړ شئ، د firestore.rules متن هلته واچوئ او Publish وکړئ.
-۶) د GitHub ریپو Settings > Pages کې Deploy from branch او main / root وټاکئ.
-
-مهم:
-- دا نسخه د Google ننوتل کاروي او د Firebase Local persistence تنظیموي.
-- Firebase project په app.js کې د موجوده hawala1app پروژې تنظیمات کاروي.
-- ټول ننوتلي کارکوونکي ګډې حوالې لوستلای، ثبتولای، بدلولای او ړنګولای شي.
-- تر Firebase Rules د Publish او Google Authorized Domain له تنظیم وروسته یې وازمویئ.
-- د ویب پاڼې کوډ یوازې د اپلیکیشن لومړنۍ نسخه ده؛ د GitHub Pages پر ځای دلته په ZIP کې فایلونه جوړ شوي، په ریپو کې په اتومات ډول نه دي پورته شوي.
-- د حقیقي پیسو/دفتر لپاره تر استعمال مخکې د معلوماتو د بیک اپ او امنیت جدي ازموینه وکړئ.
+## مهم
+- د افغانستان ۳۴ ولایتونه په انتخابي لېست کې شامل دي.
+- ننوتل د Google حساب له لارې دي.
+- حوالې د Firebase Firestore په `transfers` ټولګه کې شریکېږي.
+- د دفتر نمبر په `settings/office` کې ساتل کېږي.
+- د Google Auth او Firestore قواعد باید په Firebase کې فعال وي؛ تر هغې د ثبت او شریک کار ازموینه بشپړه نه ده.
+- د کارکوونکو لپاره د حوالو د حذف/سمون اجازه د هر ننوتلي حساب لپاره خلاصه ده. که د حذف محدودیت یا د مدیر رول غواړئ، قواعد باید بدل شي.
