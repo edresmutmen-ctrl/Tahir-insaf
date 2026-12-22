@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Each worker can create and maintain their own profile.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Shared team ledger: all signed-in workers can see and manage transfers.
+    match /hawalas/{hawalaId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if signedIn();
+    }
+
+    // Atomic shared serial counter.
+    match /counters/{counterId} {
+      allow read, write: if signedIn();
+    }
+
+    // Shared office number and settings.
+    match /settings/{settingId} {
+      allow read, write: if signedIn();
+    }
+  }
+}
