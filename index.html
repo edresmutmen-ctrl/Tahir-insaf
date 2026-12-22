@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ps" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5146e5"><title>طاهر انصاف — د حوالو دفتر</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top"><div class="brand"><div class="logo">ط</div><div><h1>طاهر انصاف</h1><small>د حوالو ګډ دفتر</small></div></div><div class="topright"><select id="lang"><option value="ps">پښتو</option><option value="fa">فارسی</option><option value="en">English</option><option value="de">Deutsch</option></select><b id="total">€ 0.00</b></div></header>
+<main class="wrap">
+<section id="login" class="panel login"><div class="coin">€</div><h2>ښه راغلاست</h2><p>د خپل Gmail حساب له لارې داخل شئ. ټول کارکوونکي ګډې حوالې ویني.</p><button id="loginBtn" class="primary">د Google له لارې ننوتل</button><p id="loginMsg" class="muted"></p></section>
+<div id="app" class="hidden">
+<section class="panel profile"><div><b id="userName">کارکوونکی</b><small id="userEmail"></small></div><button id="logout" class="light">وتل</button></section>
+<section id="home" class="panel page"><h2>د دفتر ډشبورډ</h2><div class="stats"><div><small>ټولې حوالې</small><strong id="count">0</strong></div><div><small>ټول یورو (له کمېشن سره)</small><strong id="sum">€ 0.00</strong></div></div><h3>وروستۍ حوالې</h3><div id="recent"></div></section>
+<section id="new" class="panel page hidden"><h2>نوې حواله</h2><form id="form"><input id="editId" type="hidden">
+<div class="grid"><label>حواله نمبر<input id="serial" required></label><label>نېټه<input id="date" type="date" required></label>
+<label>لېږونکی<input id="sender" required></label><label>اخیستونکی<input id="receiver" required></label>
+<label>ولایت<select id="province"><option value="">ولایت وټاکئ</option><option>کابل</option><option>ننګرهار</option><option>کندهار</option><option>هرات</option><option>کاپیسا</option><option>بلخ</option><option>کندز</option><option>پکتیا</option><option>لغمان</option><option>نورستان</option><option>بدخشان</option><option>بغلان</option><option>غزني</option><option>لوګر</option><option>پروان</option><option>وردګ</option><option>فراه</option><option>فاریاب</option><option>جوزجان</option><option>سمنګان</option><option>سرپل</option><option>تخار</option><option>پنجشیر</option><option>دایکندی</option><option>ارزګان</option><option>زابل</option><option>هلمند</option><option>نیمروز</option><option>بادغیس</option><option>غور</option><option>بامیان</option><option>پکتیکا</option><option>خوست</option></select></label>
+<label>یورو (€)<input id="amount" type="number" min="0" step="0.01"></label><label>کمېشن یورو (€)<input id="commission" type="number" min="0" step="0.01"></label>
+<label>اختیاري اسعار<select id="currency"><option value="">نه شته</option><option>AFN</option><option>USD</option><option>PKR</option><option>TRY</option></select></label><label>اختیاري مبلغ<input id="other" type="number" min="0" step="0.01"></label>
+<label class="full">یادښت<textarea id="note" rows="2"></textarea></label></div>
+<p id="formMsg" class="muted"></p><div class="actions"><button class="primary" type="submit">حواله ثبت کړه</button><button type="button" id="cancelEdit" class="light">پاکول</button></div></form></section>
+<section id="list" class="panel page hidden"><h2>ټولې حوالې</h2><input id="search" placeholder="د حوالې، لېږونکي یا اخیستونکي لټون"><div id="records"></div></section>
+<section id="stats" class="panel page hidden"><h2>احصایه</h2><div class="stats"><div><small>د حوالو شمېر</small><strong id="statCount">0</strong></div><div><small>ټول یورو</small><strong id="statSum">€ 0.00</strong></div></div></section>
+<section id="profile" class="panel page hidden"><h2>پروفایل او دفتر</h2><label>د دفتر نمبر<input id="office" placeholder="د دفتر ثابت نمبر"></label><button id="saveOffice" class="primary">دفتر نمبر ثبت / بدل کړه</button><p id="officeMsg" class="muted"></p><p id="profileInfo"></p></section>
+<nav class="nav"><button data-page="home" class="active">کور</button><button data-page="new">＋ نوې حواله</button><button data-page="list">حوالې</button><button data-page="stats">احصایه</button><button data-page="profile">پروفایل</button></nav>
+</div></main>
+<div id="receipt" class="receipt hidden"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="app.js"></script>
+</body></html>
