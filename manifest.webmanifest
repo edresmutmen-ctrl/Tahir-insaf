@@ -1,18 +1,1 @@
-{
-  "name": "طاهر انصاف — د حوالو دفتر",
-  "short_name": "طاهر انصاف",
-  "lang": "ps",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f6f6fc",
-  "theme_color": "#145c45",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
-}
+{"name":"طاهر انصاف","short_name":"طاهر انصاف","start_url":"./","display":"standalone","background_color":"#f3f7f4","theme_color":"#124b3d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
