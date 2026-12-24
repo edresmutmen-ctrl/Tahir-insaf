@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tahir Insaf">
 <title>Tahir Insaf Hawala</title>
-<link id="pwaManifest" rel="manifest" href="">
-<link id="appleIcon" rel="apple-touch-icon" href="">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
   :root {
     --bg: #f5f3ff;
@@ -416,13 +417,13 @@
         <option value="de">Deutsch</option>
       </select>
     </div>
-    <p id="gDesc" style="font-size:13px;color:#475569;">خپل جیمیل او پټنوم ولیکئ ترڅو ستاسو ټولې حوالې راښکاره شي:</p>
+    <p id="gDesc" style="font-size:13px;color:#475569;">خپل Gmail او د اپلیکیشن حساب پټنوم ولیکئ. نوی حساب همدلته جوړولی شئ:</p>
     <div class="field-box" style="margin-bottom:10px;">
       <label id="gEmailLbl">جیمیل ادرس (Gmail)</label>
       <input type="email" id="gateEmail" placeholder="Saifullahsafi788@gmail.com">
     </div>
     <div class="field-box" style="margin-bottom:10px;">
-      <label id="gPassLbl">پټنوم (Password)</label>
+      <label id="gPassLbl">د اپلیکیشن پټنوم (Password)</label>
       <input type="password" id="gatePass" placeholder="******">
     </div>
     <div class="field-box" style="margin-bottom:12px;">
@@ -614,9 +615,8 @@
       <p id="currentUserStatus" style="font-size:14px;font-weight:bold;color:#4c1d95;margin-bottom:12px;">-</p>
 
       <div class="info-box">
-        <strong>🔥 د Firebase Cloud Firestore نښلول (ترڅو په بل موبایل کې په هماغه Gmail ټول ریکارډونه راشي):</strong><br>
-        ۱. په <code dir="ltr">console.firebase.google.com</code> کې خپل پروژه خلاصه کړئ -> <strong>Firestore Database</strong> جوړ کړئ.<br>
-        ۲. خپل <strong>Firebase Project ID</strong> (مثلاً: <code dir="ltr">tahir-insaf-app</code>) لاندې ولیکئ او <strong>Firestore نښلول</strong> کېکاږئ. ټولې حوالې او حسابونه به په مستقیم ډول په Cloud Firestore کې خوندي او د ټولو کارکوونکو ترمنځ ګډ وي.
+        <strong>🔥 Firebase آنلاین نښلون:</strong><br>
+        د Firebase Console کې Authentication -> Sign-in method -> Email/Password فعال کړئ او Firestore Database جوړ کړئ. دا اپلیکیشن د hawala1app پروژې سره نښلول شوی؛ ټول کارکوونکي د خپل Gmail ادرس او د اپلیکیشن د حساب پټنوم له لارې ننوتلی شي.
       </div>
 
       <div class="form-grid">
@@ -640,7 +640,7 @@
 service cloud.firestore {
   match /databases/{database}/documents {
     match /tahir_insaf/{docId} {
-      allow read, write: if request.auth != null || resource != null;
+      allow read, write: if request.auth != null;
     }
   }
 }</pre>
@@ -685,39 +685,29 @@ service cloud.firestore {
   </button>
 </nav>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-// PWA Icon & Manifest Setup
-(function setupPWA() {
-  try {
-    const c = document.createElement("canvas");
-    c.width = 512; c.height = 512;
-    const ctx = c.getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, 512, 512);
-    grad.addColorStop(0, "#4c1d95");
-    grad.addColorStop(1, "#7c3aed");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 175px Tahoma, Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TI€", 256, 265);
-    const iconData = c.toDataURL("image/png");
-    document.getElementById("appleIcon").href = iconData;
+// Firebase Authentication + Firestore configuration for Tahir Insaf
+const firebaseConfig = {
+  apiKey: "AIzaSyDbqdqhkL-pxQuHfUz9MymZsXn8bBYDumc",
+  authDomain: "hawala1app.firebaseapp.com",
+  projectId: "hawala1app",
+  storageBucket: "hawala1app.firebasestorage.app",
+  messagingSenderId: "235879446196",
+  appId: "1:235879446196:web:6d3f5fc063113422cc09e1",
+  measurementId: "G-VVWQRY0HPZ"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const firebaseAuth = firebase.auth();
+firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
 
-    const manifest = {
-      name: "Tahir Insaf Hawala",
-      short_name: "Tahir Insaf",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#4c1d95",
-      theme_color: "#6d28d9",
-      icons: [{ src: iconData, sizes: "512x512", type: "image/png" }]
-    };
-    const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    document.getElementById("pwaManifest").href = URL.createObjectURL(mBlob);
-  } catch (e) {}
-})();
+// PWA uses static manifest and icon files (required for reliable installation on Android).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker registration failed:', err));
+  });
+}
 
 let deferredPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -802,15 +792,12 @@ const PROVINCES = [
 
 const MASTER_ADMIN_EMAIL = "saifullahsafi788@gmail.com";
 let currentLang = localStorage.getItem("ti_lang") || "ps";
-let firestoreProjectId = localStorage.getItem("ti_firestore_pid") || "";
-// Keep the signed-in user on this device until the user explicitly logs out.
+let firestoreProjectId = firebaseConfig.projectId;
+localStorage.setItem("ti_firestore_pid", firestoreProjectId);
+// Only Firebase Authentication can establish a signed-in session.
 let currentUser = null;
-try {
-  const savedUser = localStorage.getItem("ti_user");
-  if (savedUser) currentUser = JSON.parse(savedUser);
-} catch (e) {
-  localStorage.removeItem("ti_user");
-}
+let cloudSyncTimer = null;
+localStorage.removeItem("ti_user");
 
 let state = JSON.parse(localStorage.getItem("ti_firestore_cache") || "null") || {
   settings: {
@@ -821,43 +808,55 @@ let state = JSON.parse(localStorage.getItem("ti_firestore_cache") || "null") || 
     footerNote: "Tahir Insaf Hawala & Exchange"
   },
   users: [
-    { id: 1, name: "Saifullah Safi (Admin)", email: MASTER_ADMIN_EMAIL, pass: "1234", role: "admin", active: true }
+    { id: "master", name: "Saifullah Safi", email: MASTER_ADMIN_EMAIL, role: "admin", active: true }
   ],
   hawalas: []
 };
+state.users = (state.users || []).map(({ pass, password, ...u }) => u);
 
 function saveLocalCache() {
   localStorage.setItem("ti_firestore_cache", JSON.stringify(state));
 }
 
-// Cloud Firestore REST API Integration
+// Authenticated Cloud Firestore REST API. Every request carries the Firebase ID token.
 function getFirestoreDocUrl() {
-  if (!firestoreProjectId) return null;
-  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firestoreProjectId)}/databases/(default)/documents/tahir_insaf/shared_state`;
+  const pid = firestoreProjectId || firebaseConfig.projectId;
+  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(pid)}/databases/(default)/documents/tahir_insaf/shared_state`;
+}
+
+async function getFirestoreHeaders() {
+  const user = firebaseAuth.currentUser;
+  if (!user) throw new Error("AUTH_REQUIRED");
+  const token = await user.getIdToken();
+  return { "Content-Type": "application/json", "Authorization": `Bearer ${token}` };
+}
+
+function cloudPayload() {
+  // Never upload passwords or other authentication secrets to Firestore.
+  const safeUsers = (state.users || []).map(({ pass, password, ...u }) => u);
+  return { settings: state.settings, users: safeUsers, hawalas: state.hawalas };
 }
 
 async function pushToFirestore() {
-  // Always keep a local copy; cloud failure must never erase the user's work.
   saveLocalCache();
-  const url = getFirestoreDocUrl();
   const badge = document.getElementById("cloudStatusBadge");
-  if (!url) {
-    if (badge) badge.textContent = "Project ID نشته";
+  if (!firebaseAuth.currentUser) {
+    if (badge) badge.textContent = "ننوتل اړین دي";
     return false;
   }
+  const url = getFirestoreDocUrl();
   try {
     if (badge) badge.textContent = "خوندي کېږي...";
-    const body = {
-      fields: {
-        payload: { stringValue: JSON.stringify(state) },
-        updatedAt: { stringValue: new Date().toISOString() }
-      }
-    };
-    const res = await fetch(url, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
+    const body = { fields: {
+      payload: { stringValue: JSON.stringify(cloudPayload()) },
+      updatedAt: { stringValue: new Date().toISOString() }
+    }};
+    const headers = await getFirestoreHeaders();
+    let res = await fetch(url, { method: "PATCH", headers, body: JSON.stringify(body) });
+    if (res.status === 404) {
+      const collectionUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firestoreProjectId)}/databases/(default)/documents/tahir_insaf?documentId=shared_state`;
+      res = await fetch(collectionUrl, { method: "POST", headers, body: JSON.stringify(body) });
+    }
     if (!res.ok) {
       const details = await res.text().catch(() => "");
       console.error("Firestore save failed:", res.status, details);
@@ -868,48 +867,57 @@ async function pushToFirestore() {
     return true;
   } catch (e) {
     console.error("Firestore connection failed:", e);
-    if (badge) badge.textContent = "انټرنېټ ستونزه؛ محلي خوندي شو";
+    if (badge) badge.textContent = e.message === "AUTH_REQUIRED" ? "ننوتل اړین دي" : "انټرنېټ ستونزه؛ محلي خوندي شو";
     return false;
   }
 }
 
 async function syncFirestore(manualAlert) {
-  const url = getFirestoreDocUrl();
-  if (!url) {
-    if (manualAlert) alert("مهرباني وکړئ لومړی د Firebase Project ID ولیکئ.");
-    return;
+  if (!firebaseAuth.currentUser) {
+    if (manualAlert) alert("لومړی د خپل Gmail او پاسورډ له لارې ننوتل وکړئ.");
+    return false;
   }
   try {
-    const res = await fetch(url);
+    const headers = await getFirestoreHeaders();
+    const res = await fetch(getFirestoreDocUrl(), { headers });
     if (res.ok) {
       const doc = await res.json();
-      if (doc && doc.fields && doc.fields.payload && doc.fields.payload.stringValue) {
-        const remote = JSON.parse(doc.fields.payload.stringValue);
+      const raw = doc?.fields?.payload?.stringValue;
+      if (raw) {
+        const remote = JSON.parse(raw);
         if (remote && typeof remote === "object") {
           if (remote.settings) state.settings = { ...state.settings, ...remote.settings };
-          if (Array.isArray(remote.users) && remote.users.length) state.users = remote.users;
+          if (Array.isArray(remote.users)) state.users = remote.users.map(({ pass, password, ...u }) => u);
           if (Array.isArray(remote.hawalas)) state.hawalas = remote.hawalas;
           saveLocalCache();
           refreshAllUI();
         }
       }
-      document.getElementById("cloudStatusBadge").textContent = "Firestore ✓";
+      if (document.getElementById("cloudStatusBadge")) document.getElementById("cloudStatusBadge").textContent = "Firestore ✓";
       if (manualAlert) alert("ټولې حوالې او حسابونه له Cloud Firestore څخه همغږي شول!");
-    } else if (res.status === 404) {
-      await pushToFirestore();
-      if (manualAlert) alert("لومړني معلومات په Cloud Firestore کې ثبت شول!");
-    } else if (manualAlert) {
-      alert("د Firestore لاسرسي اصول (Rules) یا Project ID وګورئ.");
+      return true;
     }
+    if (res.status === 404) {
+      const saved = await pushToFirestore();
+      if (manualAlert) alert(saved ? "لومړني معلومات په Cloud Firestore کې ثبت شول!" : "Cloud ته ثبت نه شول؛ د Firestore قواعد وګورئ.");
+      return saved;
+    }
+    const details = await res.text().catch(() => "");
+    console.error("Firestore sync failed:", res.status, details);
+    if (manualAlert) alert("د Firestore Rules، Database او Project ID وګورئ.");
+    return false;
   } catch (e) {
-    if (manualAlert) alert("انټرنیټ نشته.");
+    console.error(e);
+    if (manualAlert) alert("انټرنیټ یا د ننوتلو ستونزه ده.");
+    return false;
   }
 }
 
 function saveFirestoreConfig() {
-  firestoreProjectId = document.getElementById("sFirestoreProjectId").value.trim();
+  firestoreProjectId = firebaseConfig.projectId;
+  document.getElementById("sFirestoreProjectId").value = firestoreProjectId;
   localStorage.setItem("ti_firestore_pid", firestoreProjectId);
-  if (firestoreProjectId) syncFirestore(true);
+  syncFirestore(true);
 }
 
 function changeLanguage(lang) {
@@ -965,11 +973,28 @@ function init() {
     const o2 = document.createElement("option"); o2.value = p; o2.textContent = p; fltProv.appendChild(o2);
   });
 
-  document.getElementById("sFirestoreProjectId").value = firestoreProjectId;
-  if (firestoreProjectId) {
-    syncFirestore(false);
-    setInterval(() => syncFirestore(false), 12000);
-  }
+  document.getElementById("sFirestoreProjectId").value = firebaseConfig.projectId;
+  firebaseAuth.onAuthStateChanged(async (user) => {
+    if (user) {
+      const email = (user.email || "").toLowerCase();
+      const name = user.displayName || (email.split("@")[0] || "کارکوونکی");
+      currentUser = { id: user.uid, name, email, role: email === MASTER_ADMIN_EMAIL ? "admin" : "staff", active: true };
+      await syncFirestore(false);
+      let staff = state.users.find(x => x.id === user.uid || (x.email || "").toLowerCase() === email);
+      if (!staff) {
+        state.users.push(currentUser);
+        await pushToFirestore();
+      } else {
+        Object.assign(staff, currentUser);
+      }
+      if (!cloudSyncTimer) cloudSyncTimer = setInterval(() => { if (firebaseAuth.currentUser) syncFirestore(false); }, 20000);
+      checkAuthGate();
+      refreshAllUI();
+    } else {
+      currentUser = null;
+      checkAuthGate();
+    }
+  });
 
   checkAuthGate();
   changeLanguage(currentLang);
@@ -981,404 +1006,73 @@ function init() {
 
 function checkAuthGate() {
   const gate = document.getElementById("loginGate");
-  gate.style.display = (currentUser && currentUser.active) ? "none" : "flex";
+  gate.style.display = (firebaseAuth.currentUser && currentUser) ? "none" : "flex";
+}
+
+function friendlyAuthError(error) {
+  const code = error && error.code;
+  const messages = {
+    "auth/invalid-email": "د Gmail ادرس سم نه دی.",
+    "auth/user-not-found": "دا حساب نشته؛ لومړی نوی حساب جوړ کړئ.",
+    "auth/wrong-password": "پټنوم ناسم دی.",
+    "auth/invalid-credential": "Gmail یا پټنوم ناسم دی.",
+    "auth/email-already-in-use": "دا Gmail مخکې حساب لري؛ ننوتل وکړئ.",
+    "auth/weak-password": "پټنوم لږ تر لږه ۶ توري/عددونه ولري.",
+    "auth/too-many-requests": "ډېرې هڅې وشوې؛ لږ وروسته بیا هڅه وکړئ.",
+    "auth/network-request-failed": "انټرنیټ وصل کړئ او بیا هڅه وکړئ."
+  };
+  return messages[code] || (error?.message || "ننوتل ناکام شول.");
 }
 
 async function gateLogin() {
-  const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+  const email = document.getElementById("gateEmail").value.trim();
   const pass = document.getElementById("gatePass").value;
   const msg = document.getElementById("gateMsg");
-  if (firestoreProjectId) await syncFirestore(false);
-  const u = state.users.find(x => x.email.toLowerCase() === email && x.pass === pass);
-  if (!u) { msg.textContent = "Gmail یا پټنوم سم نه دی."; return; }
-  if (!u.active) { msg.textContent = "حساب د مدیر تاییدي ته منتظر دی."; return; }
-  currentUser = u;
-  localStorage.setItem("ti_user", JSON.stringify(u));
-  checkAuthGate();
-  refreshAllUI();
+  msg.textContent = "ننوتل...";
+  try {
+    await firebaseAuth.signInWithEmailAndPassword(email, pass);
+    msg.textContent = "";
+  } catch (e) {
+    msg.textContent = friendlyAuthError(e);
+  }
 }
 
 async function gateRegister() {
-  const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+  const email = document.getElementById("gateEmail").value.trim();
   const pass = document.getElementById("gatePass").value;
   const name = document.getElementById("gateName").value.trim();
   const msg = document.getElementById("gateMsg");
-  if (!email || !pass || !name) { msg.textContent = "جیمیل، پټنوم او نوم ولیکئ."; return; }
-  if (firestoreProjectId) await syncFirestore(false);
-  if (state.users.some(x => x.email.toLowerCase() === email)) { msg.textContent = "دا جیمیل شته، ننوتل کېکاږئ."; return; }
-  const isMaster = email === MASTER_ADMIN_EMAIL;
-  const newUser = { id: Date.now(), name, email, pass, role: isMaster ? "admin" : "staff", active: isMaster };
-  state.users.push(newUser);
-  await pushToFirestore();
-  if (isMaster) {
-    currentUser = newUser;
-    localStorage.setItem("ti_user", JSON.stringify(newUser));
+  if (!email || !pass || !name) { msg.textContent = "Gmail، پټنوم او نوم ولیکئ."; return; }
+  msg.textContent = "حساب جوړېږي...";
+  try {
+    const credential = await firebaseAuth.createUserWithEmailAndPassword(email, pass);
+    await credential.user.updateProfile({ displayName: name });
+    const normalizedEmail = email.toLowerCase();
+    currentUser = { id: credential.user.uid, name, email: normalizedEmail, role: normalizedEmail === MASTER_ADMIN_EMAIL ? "admin" : "staff", active: true };
+    const old = state.users.find(x => (x.email || "").toLowerCase() === normalizedEmail);
+    if (old) Object.assign(old, currentUser); else state.users.push(currentUser);
+    const saved = await pushToFirestore();
+    msg.textContent = saved ? "حساب جوړ شو او Cloud سره ونښلول شو." : "حساب جوړ شو؛ د Firestore Rules تنظیم ته اړتیا ده.";
     checkAuthGate();
     refreshAllUI();
-  } else {
-    msg.style.color = "#059669";
-    msg.textContent = "حساب جوړ شو! مدیر به یې فعال کړي.";
+  } catch (e) {
+    msg.textContent = friendlyAuthError(e);
   }
 }
 
-function logoutUser() {
-  currentUser = null;
-  localStorage.removeItem("ti_user");
-  sessionStorage.removeItem("ti_user");
-  const lockGate = document.getElementById("appLockGate");
-  if (lockGate) lockGate.style.display = "none";
-  checkAuthGate();
-}
-
-function refreshAllUI() {
-  document.getElementById("sShopName").value = state.settings.shopName;
-  document.getElementById("sOfficePhone").value = state.settings.officePhone || "";
-  document.getElementById("sOfficeCode").value = state.settings.officeCode || "";
-  document.getElementById("sNextSerial").value = state.settings.nextSerial;
-  document.getElementById("sFooterNote").value = state.settings.footerNote;
-  document.getElementById("nextSerialBadge").textContent = "# " + state.settings.nextSerial;
-  if (currentUser) {
-    document.getElementById("currentUserStatus").textContent = "Gmail: " + currentUser.name + " (" + currentUser.email + ")";
-  }
-  renderTables();
-  renderUsers();
-}
-
-function showTab(tabName, btn) {
-  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-  document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("tab-" + tabName).classList.add("active");
-  if (btn) btn.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function resetForm() {
-  document.getElementById("editId").value = "";
-  document.getElementById("fSerial").value = state.settings.nextSerial;
-  document.getElementById("fSender").value = "";
-  document.getElementById("fReceiver").value = "";
-  document.getElementById("fProvince").value = "کابل";
-  document.getElementById("fEuroAmount").value = "";
-  document.getElementById("fCurrency").value = "AFN";
-  document.getElementById("fAmount").value = "";
-  document.getElementById("fCommission").value = "0";
-  document.getElementById("fNote").value = "";
-}
-
-async function saveHawala(openReceipt) {
-  const serial = parseInt(document.getElementById("fSerial").value, 10) || state.settings.nextSerial;
-  const sender = document.getElementById("fSender").value.trim();
-  const receiver = document.getElementById("fReceiver").value.trim();
-  const province = document.getElementById("fProvince").value;
-  const euroAmount = parseFloat(document.getElementById("fEuroAmount").value) || 0;
-  const currency = document.getElementById("fCurrency").value;
-  const amount = parseFloat(document.getElementById("fAmount").value) || 0;
-  const commission = parseFloat(document.getElementById("fCommission").value) || 0;
-  const note = document.getElementById("fNote").value.trim();
-
-  if (!sender || !receiver || (euroAmount <= 0 && amount <= 0)) {
-    alert("د لېږونکي، اخیستونکي او مبلغ معلومات ولیکئ!");
-    return;
-  }
-
-  const editId = document.getElementById("editId").value;
-  let record;
-  if (editId) {
-    const idx = state.hawalas.findIndex(h => String(h.id) === String(editId));
-    if (idx !== -1) {
-      state.hawalas[idx] = { ...state.hawalas[idx], serial, sender, receiver, province, euroAmount, currency, amount, commission, note };
-      record = state.hawalas[idx];
-    }
-  } else {
-    record = {
-      id: Date.now(),
-      serial,
-      officeCode: state.settings.officeCode || "",
-      sender, receiver, province, euroAmount, currency, amount, commission, note,
-      createdBy: currentUser ? currentUser.name : "Staff",
-      date: new Date().toLocaleString("en-GB")
-    };
-    state.hawalas.unshift(record);
-    if (serial >= state.settings.nextSerial) state.settings.nextSerial = serial + 1;
-  }
-
-  const saved = await pushToFirestore();
-  if (!saved) {
-    // Keep the entered form and the local record so the user can retry safely.
-    alert("حواله په موبایل کې خوندي شوه، خو Cloud ته ونه لېږل شوه. معلومات مه پاکوئ؛ انټرنېټ/Firestore سم کړئ او بیا هڅه وکړئ.");
-    refreshAllUI();
-    return;
-  }
-  refreshAllUI();
-  resetForm();
-  if (openReceipt && record) openReceiptModal(record.id);
-}
-
-function openReceiptModal(id) {
-  const h = state.hawalas.find(x => x.id === id);
-  if (!h) return;
-  const t = I18N[currentLang];
-  const eurVal = Number(h.euroAmount || (h.currency === "EUR" ? h.amount : 0));
-  const otherVal = h.currency === "EUR" ? 0 : Number(h.amount || 0);
-  const hasEuro = eurVal > 0;
-  const hasOther = otherVal > 0;
-  const otherCurrencyLabel = h.currency || "AFN";
-
-  // Compare the entered numeric amounts, regardless of currency. The larger
-  // number is displayed first and larger; the smaller one appears underneath.
-  // No addition or conversion is performed between different currencies.
-  const amountItems = [];
-  if (hasEuro) amountItems.push({ value: eurVal, label: "€" });
-  if (hasOther) amountItems.push({ value: otherVal, label: otherCurrencyLabel });
-  amountItems.sort((a, b) => b.value - a.value);
-  const mainAmount = amountItems[0];
-  const secondaryAmount = amountItems[1];
-  const amountBlock = mainAmount
-    ? `<div class="hero-amount${!secondaryAmount && mainAmount.label === "€" ? " euro-only" : ""}">
-         <div class="hero-amount-main"><span>${t.rcpAmount}:</span><span class="amount-value" dir="ltr">${mainAmount.value.toLocaleString()} ${mainAmount.label}</span></div>
-         ${secondaryAmount ? `<div class="hero-amount-secondary">${secondaryAmount.value.toLocaleString()} ${secondaryAmount.label}</div>` : ""}
-       </div>`
-    : `<div class="hero-amount"><div class="hero-amount-main"><span>${t.rcpAmount}:</span><span class="amount-value" dir="ltr">—</span></div></div>`;
-
-  document.getElementById("receiptPrintable").innerHTML = `
-    <div class="receipt-sheet">
-      <div class="rcp-header">
-        <h1>${state.settings.shopName}</h1>
-        ${state.settings.officePhone ? `<div class="sub-small">${t.rcpOffice}: ${state.settings.officePhone}</div>` : ""}
-      </div>
-
-      <!-- LARGE PROMINENT SECTION: NUMBER, SENDER, RECEIVER, AMOUNT -->
-      <div class="rcp-hero">
-        <div class="hero-serial">
-          <span>${t.rcpSerial}:</span>
-          <span>#${h.serial}</span>
-        </div>
-        <div class="hero-person">
-          <span class="lbl-lg">${t.rcpSender}:</span>
-          <span>${h.sender}</span>
-        </div>
-        <div class="hero-person">
-          <span class="lbl-lg">${t.rcpReceiver}:</span>
-          <span>${h.receiver}</span>
-        </div>
-        ${amountBlock}
-      </div>
-
-      <!-- SMALL SECONDARY DETAILS -->
-      <div class="rcp-minor">
-        <div><strong>${t.rcpProv}:</strong> ${h.province}</div>
-        <div><strong>${t.rcpDate}:</strong> ${h.date}</div>
-        ${(Number(h.commission || 0) > 0) ? `<div><strong>${t.rcpComm}:</strong> ${Number(h.commission).toLocaleString()} €</div>` : ""}
-        ${h.createdBy ? `<div><strong>${t.rcpStaff}:</strong> ${h.createdBy}</div>` : ""}
-        ${state.settings.officeCode ? `<div><strong>Code:</strong> ${state.settings.officeCode}</div>` : ""}
-        ${h.note ? `<div style="grid-column:1/-1;"><strong>Note:</strong> ${h.note}</div>` : ""}
-      </div>
-
-      <div class="rcp-footer">${state.settings.footerNote}</div>
-    </div>
-  `;
-
-  document.getElementById("modalWaBtn").onclick = () => shareHawalaWhatsApp(h.id);
-  document.getElementById("receiptModal").style.display = "flex";
-}
-
-function closeReceiptModal() {
-  document.getElementById("receiptModal").style.display = "none";
-}
-
-function shareHawalaWhatsApp(id) {
-  const h = state.hawalas.find(x => x.id === id);
-  if (!h) return;
-  const eurVal = Number(h.euroAmount || (h.currency === "EUR" ? h.amount : 0));
-  const otherVal = h.currency === "EUR" ? 0 : Number(h.amount || 0);
-  let amt = [];
-  if (eurVal > 0) amt.push(eurVal.toLocaleString() + " €");
-  if (otherVal > 0) amt.push(otherVal.toLocaleString() + " " + h.currency);
-
-  const msg =
-    "*" + state.settings.shopName + "*" +
-    "\n━━━━━━━━━━━━━━" +
-    "\n*#" + h.serial + "*" +
-    "\n*لېږونکی:* " + h.sender +
-    "\n*اخیستونکی:* " + h.receiver +
-    "\n*مبلغ:* " + amt.join(" + ") +
-    "\n━━━━━━━━━━━━━━" +
-    "\nولایت: " + h.province + " | کمیشن: " + (h.commission || 0) +
-    "\nتاریخ: " + h.date +
-    (state.settings.officePhone ? "\nتلیفون: " + state.settings.officePhone : "");
-  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
-}
-
-function editHawala(id) {
-  const h = state.hawalas.find(x => x.id === id);
-  if (!h) return;
-  document.getElementById("editId").value = h.id;
-  document.getElementById("fSerial").value = h.serial;
-  document.getElementById("fSender").value = h.sender;
-  document.getElementById("fReceiver").value = h.receiver;
-  document.getElementById("fProvince").value = h.province;
-  document.getElementById("fEuroAmount").value = h.euroAmount || (h.currency === "EUR" ? h.amount : "");
-  document.getElementById("fCurrency").value = h.currency === "EUR" ? "AFN" : h.currency;
-  document.getElementById("fAmount").value = h.currency === "EUR" ? "" : (h.amount || "");
-  document.getElementById("fCommission").value = h.commission || 0;
-  document.getElementById("fNote").value = h.note || "";
-  showTab("home", document.querySelectorAll(".bnav-btn")[0]);
-}
-
-async function deleteHawala(id) {
-  if (!confirm("حذف شي؟")) return;
-  state.hawalas = state.hawalas.filter(x => x.id !== id);
-  await pushToFirestore();
-  refreshAllUI();
-}
-
-function renderTables() {
-  const q = (document.getElementById("searchInput").value || "").toLowerCase();
-  const fc = document.getElementById("filterCurrency").value;
-  const fp = document.getElementById("filterProvince").value;
-
-  const filtered = state.hawalas.filter(h => {
-    const eurVal = Number(h.euroAmount || (h.currency === "EUR" ? h.amount : 0));
-    const matchQ = !q || String(h.serial).includes(q) || (h.sender||"").toLowerCase().includes(q) || (h.receiver||"").toLowerCase().includes(q) || (h.province||"").toLowerCase().includes(q);
-    const matchC = !fc || (fc === "EUR" ? eurVal > 0 : (h.currency === fc && Number(h.amount || 0) > 0));
-    return matchQ && matchC && (!fp || h.province === fp);
-  });
-
-  document.getElementById("allBody").innerHTML = filtered.length
-    ? filtered.map(h => {
-        const eurVal = Number(h.euroAmount || (h.currency === "EUR" ? h.amount : 0));
-        const otherVal = h.currency === "EUR" ? 0 : Number(h.amount || 0);
-        return `<tr>
-          <td><strong>#${h.serial}</strong></td>
-          <td>${h.sender}</td>
-          <td>${h.receiver}</td>
-          <td>${eurVal > 0 ? `<span class="badge">${eurVal.toLocaleString()} €</span>` : "-"}</td>
-          <td>${otherVal > 0 ? `<span class="badge" style="background:#059669;">${otherVal.toLocaleString()} ${h.currency}</span>` : "-"}</td>
-          <td>${h.province}</td>
-          <td>${h.date}</td>
-          <td>
-            <button class="btn btn-sm-pr" onclick="openReceiptModal(${h.id})">رسید / PDF</button>
-            <button class="btn btn-sm-wa" onclick="shareHawalaWhatsApp(${h.id})">WA</button>
-            <button class="btn btn-edit" onclick="editHawala(${h.id})">Edit</button>
-            <button class="btn btn-del" onclick="deleteHawala(${h.id})">Del</button>
-          </td>
-        </tr>`;
-      }).join("")
-    : `<tr><td colspan="8" style="text-align:center;color:#64748b;">-</td></tr>`;
-}
-
-async function toggleUserActive(id) {
-  if (!currentUser || currentUser.role !== "admin") return;
-  const u = state.users.find(x => x.id === id);
-  if (!u || u.email.toLowerCase() === MASTER_ADMIN_EMAIL) return;
-  u.active = !u.active;
-  await pushToFirestore();
-  renderUsers();
-}
-
-function renderUsers() {
-  document.getElementById("usersHead").innerHTML = "<th>Name</th><th>Gmail</th><th>Role</th><th>Status</th><th>Action</th>";
-  document.getElementById("usersBody").innerHTML = state.users.map(u => `
-    <tr>
-      <td>${u.name}</td>
-      <td>${u.email}</td>
-      <td>${u.role}</td>
-      <td><span class="badge ${u.active ? "b-ok" : "b-no"}">${u.active ? "Active" : "Pending"}</span></td>
-      <td>${u.email.toLowerCase() === MASTER_ADMIN_EMAIL ? "Master Admin" : `<button class="btn btn-edit" onclick="toggleUserActive(${u.id})">${u.active ? "Disable" : "Activate"}</button>`}</td>
-    </tr>`).join("");
-}
-
-async function saveSettings() {
-  state.settings.shopName = document.getElementById("sShopName").value.trim() || "Tahir Insaf";
-  state.settings.officePhone = document.getElementById("sOfficePhone").value.trim();
-  state.settings.officeCode = document.getElementById("sOfficeCode").value.trim();
-  state.settings.nextSerial = parseInt(document.getElementById("sNextSerial").value, 10) || 1001;
-  state.settings.footerNote = document.getElementById("sFooterNote").value.trim();
-  const saved = await pushToFirestore();
-  refreshAllUI();
-  document.getElementById("fSerial").value = state.settings.nextSerial;
-  alert(saved ? "تنظیمات خوندي شول!" : "تنظیمات په موبایل کې خوندي شول، خو Cloud ته ونه لېږل شول.");
-}
-
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "tahir-insaf-firestore-backup-" + new Date().toISOString().slice(0,10) + ".json";
-  a.click();
-}
-
-function importBackup(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async function(ev) {
-    try {
-      const data = JSON.parse(ev.target.result);
-      if (data && Array.isArray(data.hawalas)) {
-        state = data;
-        await pushToFirestore();
-        refreshAllUI();
-        alert("بیک اپ بېرته پورته شو!");
-      }
-    } catch (err) { alert("فایل سم نه دی."); }
-  };
-  reader.readAsText(file);
-}
-
-// Local optional PIN lock. PIN hash is stored per signed-in user on this device.
-let appIsLocked = false;
-function appLockKey() {
-  const who = currentUser ? (currentUser.id || currentUser.email || "user") : "guest";
-  return "ti_app_lock_" + String(who).replace(/[^a-zA-Z0-9_-]/g, "_");
-}
-async function hashAppPin(pin) {
-  const bytes = new TextEncoder().encode(pin);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-function updateAppLockStatus() {
-  const el = document.getElementById("appLockStatus");
-  if (!el) return;
-  el.textContent = localStorage.getItem(appLockKey()) ? "قلف فعال دی 🔒" : "قلف بند دی";
-}
-async function enableAppLock() {
-  if (!currentUser) { alert("لومړی خپل حساب ته داخل شئ."); return; }
-  if (!window.crypto || !crypto.subtle) { alert("دا براوزر د خوندي PIN ملاتړ نه کوي. اپلیکیشن په HTTPS کې خلاص کړئ."); return; }
-  const pin = prompt("د اپلیکیشن لپاره ۴ تر ۸ عددي PIN جوړ کړئ:");
-  if (pin === null) return;
-  if (!/^\d{4,8}$/.test(pin)) { alert("PIN باید له ۴ تر ۸ عددونو وي."); return; }
-  const again = prompt("PIN یو ځل بیا ولیکئ:");
-  if (again !== pin) { alert("دواړه PINونه برابر نه دي."); return; }
-  localStorage.setItem(appLockKey(), await hashAppPin(pin));
-  updateAppLockStatus();
-  alert("د اپلیکیشن PIN قلف فعال شو.");
-}
-function disableAppLock() {
-  if (!currentUser) return;
-  if (!localStorage.getItem(appLockKey())) { updateAppLockStatus(); return; }
-  const pin = prompt("د قلف بندولو لپاره اوسنی PIN ولیکئ:");
-  if (pin === null) return;
-  hashAppPin(pin).then(hash => {
-    if (hash !== localStorage.getItem(appLockKey())) { alert("PIN ناسم دی."); return; }
-    localStorage.removeItem(appLockKey());
-    const gate = document.getElementById("appLockGate");
-    if (gate) gate.style.display = "none";
+async function logoutUser() {
+  try {
+    await firebaseAuth.signOut();
+    currentUser = null;
+    localStorage.removeItem("ti_user");
     appIsLocked = false;
-    updateAppLockStatus();
-    alert("د اپلیکیشن قلف بند شو.");
-  });
+    document.getElementById("appLockGate").style.display = "none";
+    checkAuthGate();
+  } catch (e) {
+    alert("وتل ناکام شو: " + friendlyAuthError(e));
+  }
 }
-function showAppLock() {
-  if (!currentUser || !currentUser.active) return;
-  const savedHash = localStorage.getItem(appLockKey());
-  updateAppLockStatus();
-  if (!savedHash) return;
-  appIsLocked = true;
-  document.getElementById("appLockPin").value = "";
-  document.getElementById("appLockError").textContent = "";
-  document.getElementById("appLockGate").style.display = "flex";
-}
+
 async function unlockApp() {
   const pin = document.getElementById("appLockPin").value;
   const error = document.getElementById("appLockError");

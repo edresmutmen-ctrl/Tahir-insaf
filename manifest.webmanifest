@@ -1,25 +1,23 @@
 {
   "id": "./",
-  "name": "Tahir Insaf — د حوالو دفتر",
+  "name": "Tahir Insaf Hawala",
   "short_name": "Tahir Insaf",
-  "description": "Tahir Insaf Hawala Office",
-  "lang": "ps",
-  "dir": "rtl",
+  "description": "د طاهر انصاف د حوالو دفتر",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f5f3ff",
   "theme_color": "#6d28d9",
-  "orientation": "any",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
