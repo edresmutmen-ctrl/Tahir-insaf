@@ -405,11 +405,11 @@
 </head>
 <body>
 
-<!-- GMAIL LOGIN GATE -->
+<!-- EMAIL & PASSWORD LOGIN GATE -->
 <div id="loginGate" style="display:flex;">
   <div class="login-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <h2 id="gTitle" style="margin:0;color:#4c1d95;">ننوتل (Gmail)</h2>
+      <h2 id="gTitle" style="margin:0;color:#4c1d95;">ایپ ته ننوتل</h2>
       <select class="lang-select" style="border:1px solid #d8b4fe;" onchange="changeLanguage(this.value)" id="gateLang">
         <option value="ps">پښتو</option>
         <option value="fa">دری</option>
@@ -417,13 +417,27 @@
         <option value="de">Deutsch</option>
       </select>
     </div>
-    <p id="gDesc" style="font-size:13px;color:#475569;">د خپل Google / Gmail حساب په ټاکلو سره ننوتل وکړئ. نوی حساب په اتومات ډول جوړېږي؛ جلا پټنوم ته اړتیا نشته.</p>
+    <p id="gDesc" style="font-size:13px;color:#475569;">لومړی ځل خپل نوم، ایمیل او پاسورډ ولیکئ او «نوی اکونټ جوړول» ووهئ؛ تر هغې وروسته یوازې په ایمیل او پاسورډ داخل شئ.</p>
+    <div class="field-box" style="margin-bottom:10px;">
+      <label>نوم (یوازې د نوي اکونټ لپاره)</label>
+      <input type="text" id="gateName" placeholder="ستاسو نوم">
+    </div>
+    <div class="field-box" style="margin-bottom:10px;">
+      <label>ایمیل / Gmail</label>
+      <input type="email" id="gateEmail" dir="ltr" placeholder="example@gmail.com">
+    </div>
+    <div class="field-box" style="margin-bottom:12px;">
+      <label>پاسورډ (لږ تر لږه ۶ توري یا عددونه)</label>
+      <input type="password" id="gatePass" dir="ltr" placeholder="******">
+    </div>
     <div class="btn-row">
-      <button id="gGoogleBtn" class="btn btn-purple" style="flex:1;" onclick="googleLogin()">د Google حساب له لارې ننوتل</button>
+      <button class="btn btn-purple" style="flex:1;" onclick="gateLogin()">ننوتل (Login)</button>
+      <button class="btn btn-wa" style="flex:1;" onclick="gateRegister()">نوی اکونټ جوړول</button>
     </div>
     <p id="gateMsg" style="color:#e11d48;font-size:13px;margin-top:10px;"></p>
   </div>
 </div>
+
 
 <!-- OPTIONAL APP LOCK GATE -->
 <div id="appLockGate" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(46,16,101,.98);align-items:center;justify-content:center;padding:20px;">
