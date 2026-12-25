@@ -994,13 +994,22 @@ function init() {
       const name = user.displayName || (email.split("@")[0] || "کارکوونکی");
       currentUser = { id: user.uid, name, email, role: email === MASTER_ADMIN_EMAIL ? "admin" : "staff", active: true };
       await syncFirestore(false);
-      let staff = state.users.find(x => x.id === user.uid || (x.email || "").toLowerCase() === email);
+            let staff = state.users.find(x => (x.email || "").toLowerCase() === email);
       if (!staff) {
         state.users.push(currentUser);
         await pushToFirestore();
       } else {
-        Object.assign(staff, currentUser);
+        if (staff.active === false && email !== MASTER_ADMIN_EMAIL) {
+          alert("ستاسو حساب د مدیر له خوا بند شوی دی!");
+          await firebaseAuth.signOut();
+          return;
+        }
+        staff.id = user.uid;
+        staff.name = name;
+        currentUser.active = staff.active !== false;
+        currentUser.role = email === MASTER_ADMIN_EMAIL ? "admin" : (staff.role || "staff");
       }
+
       if (!cloudSyncTimer) cloudSyncTimer = setInterval(() => { if (firebaseAuth.currentUser) syncFirestore(false); }, 20000);
       checkAuthGate();
       refreshAllUI();
