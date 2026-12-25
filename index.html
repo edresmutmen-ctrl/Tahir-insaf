@@ -629,43 +629,46 @@ body.dark-mode select {
 
   <!-- TAB 5: PROFILE, CLOUD FIRESTORE & BACKUP -->
   <div id="tab-profile" class="section">
-    <div class="card">
-      <h2 id="profileTitle">پروفایل، Cloud Firestore او بیک اپ</h2>
-      <p id="currentUserStatus" style="font-size:14px;font-weight:bold;color:#4c1d95;margin-bottom:12px;">-</p>
+      <div style="max-width: 480px; margin: 12px auto; text-align: right;">
 
-      <div class="info-box">
-        <strong>🔥 Firebase آنلاین نښلون:</strong><br>
-        د Firebase Console کې Authentication -> Sign-in method -> Google فعال کړئ او Firestore Database جوړ کړئ. دا اپلیکیشن د hawala1app پروژې سره نښلول شوی؛ ټول کارکوونکي د خپل Google حساب له لارې ننوتلی شي؛ جلا پټنوم ته اړتیا نشته.
-      </div>
-
-      <div class="form-grid">
-        <div class="field-box fb-note">
-          <label>Firebase Cloud Firestore Project ID</label>
-          <input type="text" id="sFirestoreProjectId" dir="ltr" placeholder="your-firebase-project-id">
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-purple" onclick="saveFirestoreConfig()">Firestore نښلول</button>
-        <button class="btn btn-wa" onclick="syncFirestore(true)">همدا اوس همغږي کول (Sync)</button>
-        <button class="btn btn-pdf" onclick="exportBackup()">بیک اپ ډاونلوډ (JSON)</button>
-        <button class="btn btn-clear" onclick="document.getElementById('importFile').click()">بیک اپ پورته کول (Restore)</button>
-        <button class="btn btn-del" onclick="logoutUser()">وتل (Logout)</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
-      </div>
-
-      <div class="info-box" style="margin-top:16px;">
-        <strong>🛡️ د معلوماتو د خوندیتوب اصول (Firestore Security Rules):</strong>
-        <pre class="rules-code">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /tahir_insaf/{docId} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}</pre>
+    <!-- ۱. جیمیل حساب -->
+    <div style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+      <span style="font-size: 20px;">👤</span>
+      <div>
+        <div style="font-weight: bold;" id="currentUserStatus">saifullahsafi788@gmail.com</div>
+        <div style="font-size: 12px; color: #8e8e93;">ننوتی جیمیل حساب</div>
       </div>
     </div>
+
+    <!-- ۲. اختیاري اتومات بیک اپ -->
+    <div style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 20px;">☁️</span>
+        <div>
+          <div style="font-weight: bold;">اتومات بیک اپ (Auto Backup)</div>
+          <div style="font-size: 12px; color: #8e8e93;" id="autoBackupText">فعال دی</div>
+        </div>
+      </div>
+      <input type="checkbox" id="autoBackupSwitch" checked onchange="toggleAutoBackupSetting()" style="width: 20px; height: 20px; accent-color: #5856d6;">
+    </div>
+
+    <!-- ۳. تیاره بڼه -->
+    <div style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 20px;">🌙</span>
+        <div style="font-weight: bold;">تیاره بڼه (Dark Theme)</div>
+      </div>
+      <input type="checkbox" id="darkModeSwitch" onchange="toggleDarkThemeSetting()" style="width: 20px; height: 20px; accent-color: #5856d6;">
+    </div>
+
+    <!-- ۴. وتل -->
+    <div onclick="logoutUser()" style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; color: #ff3b30; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+      <span style="font-size: 20px;">🚪</span>
+      <div>وتل (Logout)</div>
+    </div>
+
   </div>
+
 </div>
 
 <!-- RECEIPT MODAL (LARGE HERO FIELDS + SMALL DETAILS + PDF/PRINT/SHARE) -->
