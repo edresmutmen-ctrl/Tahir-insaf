@@ -1412,9 +1412,22 @@ function renderTables() {
 
 async function toggleUserActive(id) {
   if (!currentUser || currentUser.role !== "admin") return;
-  const u = state.users.find(x => x.id === id);
-  if (!u || u.email.toLowerCase() === MASTER_ADMIN_EMAIL) return;
+  const u = state.users.find(x => String(x.id) === String(id));
+  if (!u || (u.email || "").toLowerCase() === MASTER_ADMIN_EMAIL) return;
   u.active = !u.active;
+  await pushToFirestore();
+  renderUsers();
+}
+
+async function deleteStaffUser(id) {
+  if (!currentUser || currentUser.role !== "admin") return;
+  const u = state.users.find(x => String(x.id) === String(id));
+  if (!u || (u.email || "").toLowerCase() === MASTER_ADMIN_EMAIL) {
+    alert("اصلي مدیر (Admin) نه شي حذف کېدای!");
+    return;
+  }
+  if (!confirm(`آیا ډاډه یاست چې "${u.name || u.email}" له ایپ څخه لرې کړئ؟`)) return;
+  state.users = state.users.filter(x => String(x.id) !== String(id));
   await pushToFirestore();
   renderUsers();
 }
@@ -1423,14 +1436,39 @@ function renderUsers() {
   const head = document.getElementById("usersHead");
   const body = document.getElementById("usersBody");
   if (!head || !body) return;
-  head.innerHTML = "<th>نوم</th><th>Gmail</th><th>دنده</th><th>حالت</th>";
-  body.innerHTML = (state.users || []).map((u) => `
-    <tr>
-      <td>${escapeHtml(u.name || "")}</td>
-      <td>${escapeHtml(u.email || "")}</td>
-      <td>${escapeHtml(u.role || "staff")}</td>
-      <td><span class="badge ${u.active ? "b-ok" : "b-no"}">${u.active ? "فعال" : "غیرفعال"}</span></td>
-    </tr>`).join("") || `<tr><td colspan="4" style="text-align:center">کارکوونکي نشته</td></tr>`;
+
+  const uniqueMap = new Map();
+  (state.users || []).forEach(u => {
+    const key = (u.email || u.id || "").toLowerCase();
+    if (key) uniqueMap.set(key, u);
+  });
+  state.users = Array.from(uniqueMap.values());
+
+  const isAdmin = currentUser && currentUser.role === "admin";
+  head.innerHTML = `<th>نوم</th><th>ایمیل / Gmail</th><th>دنده</th><th>حالت</th>${isAdmin ? "<th>کنټرول</th>" : ""}`;
+
+  body.innerHTML = state.users.map((u) => {
+    const isMaster = (u.email || "").toLowerCase() === MASTER_ADMIN_EMAIL;
+    const controls = isAdmin ? (
+      isMaster
+        ? `<td><span class="badge">مدیر (Admin)</span></td>`
+        : `<td>
+            <button class="btn ${u.active ? "btn-edit" : "btn-sm-wa"}" onclick="toggleUserActive('${escapeHtml(u.id)}')">
+              ${u.active ? "بندول" : "فعالول"}
+            </button>
+            <button class="btn btn-del" onclick="deleteStaffUser('${escapeHtml(u.id)}')">حذف</button>
+          </td>`
+    ) : "";
+
+    return `
+      <tr>
+        <td>${escapeHtml(u.name || "")}</td>
+        <td>${escapeHtml(u.email || "")}</td>
+        <td>${escapeHtml(u.role || "staff")}</td>
+        <td><span class="badge ${u.active ? "b-ok" : "b-no"}">${u.active ? "فعال" : "بند دی"}</span></td>
+        ${controls}
+      </tr>`;
+  }).join("") || `<tr><td colspan="${isAdmin ? 5 : 4}" style="text-align:center">کارکوونکي نشته</td></tr>`;
 }
 
 function escapeHtml(value) {
