@@ -1535,6 +1535,28 @@ function importBackup(e) {
 }
 
 init();
+  // ۱. د تیاره بڼې (Dark Theme) فعالول او بندول
+function toggleDarkThemeSetting() {
+  const isDark = document.getElementById('darkModeSwitch').checked;
+  document.body.classList.toggle('dark-mode', isDark);
+  localStorage.setItem('tahirInsafDarkMode', isDark);
+}
+if (localStorage.getItem('tahirInsafDarkMode') === 'true') {
+  document.body.classList.add('dark-mode');
+  if (document.getElementById('darkModeSwitch')) document.getElementById('darkModeSwitch').checked = true;
+}
+
+// ۲. د اتومات بیک اپ اختیاري تڼۍ
+function toggleAutoBackupSetting() {
+  const isOn = document.getElementById('autoBackupSwitch').checked;
+  localStorage.setItem('tahirInsafAutoBackup', isOn);
+  document.getElementById('autoBackupText').innerText = isOn ? 'فعال دی' : 'بند دی';
+}
+if (localStorage.getItem('tahirInsafAutoBackup') === 'false') {
+  if (document.getElementById('autoBackupSwitch')) document.getElementById('autoBackupSwitch').checked = false;
+  if (document.getElementById('autoBackupText')) document.getElementById('autoBackupText').innerText = 'بند دی';
+}
+
 </script>
 </body>
 </html>
