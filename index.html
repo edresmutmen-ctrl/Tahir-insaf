@@ -1193,13 +1193,14 @@ async function gateRegister() {
     }
     msg.textContent = friendlyAuthError(e);
   }
+}
 
 
 async function logoutUser() {
   try {
     await firebaseAuth.signOut();
     currentUser = null;
-    localStorage.removeItem("ti_user");
+    
     appIsLocked = false;
     document.getElementById("appLockGate").style.display = "none";
     checkAuthGate();
