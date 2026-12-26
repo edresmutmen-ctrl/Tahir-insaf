@@ -1337,7 +1337,11 @@ function showTab(tabName, btn) {
 
 function resetForm() {
   document.getElementById("editId").value = "";
-  document.getElementById("fSerial").value = state.settings.nextSerial;
+    const maxSerial = state.hawalas.reduce((max, h) => Math.max(max, parseInt(h.serial, 10) || 0), 0);
+  const nextNum = Math.max(state.settings.nextSerial || 1, maxSerial + 1);
+  state.settings.nextSerial = nextNum;
+  document.getElementById("fSerial").value = nextNum;
+
   document.getElementById("fSender").value = "";
   document.getElementById("fReceiver").value = "";
   document.getElementById("fProvince").value = "کابل";
