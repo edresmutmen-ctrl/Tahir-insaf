@@ -782,6 +782,46 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const firebaseAuth = firebase.auth();
 firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+document.addEventListener("click", async function(e) {
+  const btn = e.target.closest("#modalWaBtn");
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const receiptArea = document.getElementById("receiptPrintable");
+  if (!receiptArea) return;
+
+  const oldText = btn.innerText;
+  btn.innerText = "⏳ انځور جوړېږي...";
+
+  try {
+    const canvas = await html2canvas(receiptArea, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      useCORS: true
+    });
+
+    canvas.toBlob(async function(blob) {
+      const file = new File([blob], "Tahir-Insaf-Receipt.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "طاهر انصاف حواله رسید"
+        });
+      } else {
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "Tahir-Insaf-Receipt.png";
+        link.click();
+        alert("د اصلي رسید انځور ستاسو په ګالري کې خوندي شو، اوس یې په واټساپ کې ولېږئ!");
+      }
+      btn.innerText = oldText;
+    }, "image/png");
+  } catch (err) {
+    btn.innerText = oldText;
+    alert("د انځور جوړولو پر مهال ستونزه راغله: " + err.message);
+  }
+}, true);
 
 // PWA uses static manifest and icon files (required for reliable installation on Android).
 if ('serviceWorker' in navigator) {
