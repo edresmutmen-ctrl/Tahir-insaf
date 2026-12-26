@@ -1180,10 +1180,20 @@ async function gateRegister() {
     msg.textContent = saved ? "حساب جوړ شو او Cloud سره ونښلول شو." : "حساب جوړ شو؛ د Firestore Rules تنظیم ته اړتیا ده.";
     checkAuthGate();
     refreshAllUI();
-  } catch (e) {
+    } catch (e) {
+    if (e.code === "auth/email-already-in-use") {
+      try {
+        await firebaseAuth.signInWithEmailAndPassword(email, pass);
+        msg.textContent = "";
+        return;
+      } catch (loginErr) {
+        msg.textContent = "ستاسو دایمي حساب مخکې جوړ دی؛ سم پاسورډ ولیکئ او ننوتل ووهئ.";
+        return;
+      }
+    }
     msg.textContent = friendlyAuthError(e);
   }
-}
+
 
 async function logoutUser() {
   try {
