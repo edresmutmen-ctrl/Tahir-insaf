@@ -1164,9 +1164,10 @@ async function gateLogin() {
 async function gateRegister() {
   const email = document.getElementById("gateEmail").value.trim();
   const pass = document.getElementById("gatePass").value;
-  const name = document.getElementById("gateName").value.trim();
+  const name = (document.getElementById("gateName")?.value.trim()) || (email.includes("@") ? email.split("@")[0] : "کارکوونکی");
   const msg = document.getElementById("gateMsg");
-  if (!email || !pass || !name) { msg.textContent = "Gmail، پټنوم او نوم ولیکئ."; return; }
+  if (!email || !pass) { msg.textContent = "Gmail او پټنوم ولیکئ."; return; }
+
   msg.textContent = "حساب جوړېږي...";
   try {
     const credential = await firebaseAuth.createUserWithEmailAndPassword(email, pass);
