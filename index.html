@@ -1364,7 +1364,7 @@ async function saveHawala(openReceipt) {
     return;
   }
 
-  const editId = document.getElementById("editId").value;
+    const editId = document.getElementById("editId").value;
   let record;
   if (editId) {
     const idx = state.hawalas.findIndex(h => String(h.id) === String(editId));
@@ -1382,7 +1382,7 @@ async function saveHawala(openReceipt) {
       date: new Date().toLocaleString("en-GB")
     };
     state.hawalas.unshift(record);
-    if (serial >= state.settings.nextSerial) state.settings.nextSerial = serial + 1;
+    state.settings.nextSerial = serial + 1;
   }
 
   const saved = await pushToFirestore();
