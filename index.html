@@ -251,17 +251,6 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   }
 
-  .receipt-actions .btn, #receiptMoreMenu .btn {
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 15px;
-    font-weight: 800;
-    border-radius: 11px;
-  }
-  @media print {
-    .receipt-actions, #receiptMoreMenu { display: none !important; }
-  }
-
   .receipt-sheet {
     border: 4px solid #5b21b6;
     border-radius: 18px;
@@ -597,7 +586,7 @@ html.dark-mode, html.dark-mode body {
       </div>
       <div class="btn-row">
         <button id="btnSave" class="btn btn-purple" onclick="saveHawala(false)">ثبتول (Firestore)</button>
-        <button id="btnReceipt" class="btn btn-pdf" onclick="saveHawala(true)">ثبتول + لوی رسید / PDF</button>
+        <button id="btnShareReceipt" class="btn btn-wa" onclick="saveHawala(true)">ثبتول + د رسید عکس واټساپ</button>
         <button id="btnClear" class="btn btn-clear" onclick="resetForm()">پاکول</button>
       </div>
     </div>
@@ -669,35 +658,6 @@ html.dark-mode, html.dark-mode body {
         <button id="btnSaveSettings" class="btn btn-purple" onclick="saveSettings()">تنظیمات خوندي کول</button>
       </div>
     </div>
-
-    <!-- APP SECURITY: PIN LOCK SETTINGS -->
-    <div class="card" style="margin-top:14px;">
-      <h2 style="display:flex;align-items:center;gap:10px;">
-        <span aria-hidden="true" style="font-size:26px;">🔐</span>
-        د اپلیکیشن قلف
-      </h2>
-      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(109,40,217,.07);border-radius:12px;margin-bottom:12px;">
-        <span aria-hidden="true" style="font-size:25px;">🔢</span>
-        <div style="flex:1;">
-          <div style="font-weight:700;">PIN قلف</div>
-          <div id="appLockStatus" style="font-size:13px;color:#64748b;">قلف بند دی</div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-purple" type="button" onclick="enableAppLock()">🔒 PIN جوړول / بدلول</button>
-        <button class="btn" type="button" onclick="disableAppLock()">🔓 قلف بندول</button>
-      </div>
-      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;margin-top:12px;border:1px solid #ddd6fe;border-radius:12px;">
-        <span aria-hidden="true" style="font-size:24px;">👆</span>
-        <div style="font-size:13px;line-height:1.7;">
-          <strong>د ګوتې نښه (Fingerprint)</strong><br>
-          د ګوتې نښه په دې اوسني ویب اپ کې لا نه ده فعاله شوې؛ تر هغې د اپلیکیشن د خلاصولو لپاره PIN وکاروئ.
-        </div>
-      </div>
-      <p style="font-size:12px;color:#64748b;margin-top:10px;line-height:1.7;">
-        دا قلف یوازې په همدې موبایل کې ساتل کېږي. د Gmail حساب نه بدلوي؛ د Gmail ننوتل یوازې د Logout وروسته بیا غوښتل کېږي.
-      </p>
-    </div>
   </div>
 
   <!-- TAB 5: PROFILE, CLOUD FIRESTORE & BACKUP -->
@@ -741,6 +701,21 @@ html.dark-mode, html.dark-mode body {
       </div>
       <input type="checkbox" id="darkModeSwitch" onchange="toggleDarkThemeSetting()" style="width: 20px; height: 20px; accent-color: #5856d6;">
     </div>
+    <!-- د اپلیکیشن قلف (App Lock) -->
+    <div style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 20px;">🔐</span>
+        <div>
+          <div style="font-weight: bold;">د اپلیکیشن قلف (App Lock)</div>
+          <div style="font-size: 12px; color: #8e8e93;" id="appLockStatus">بند دی</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button type="button" onclick="enableAppLock()" style="background: #5856d6; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;">قلف</button>
+        <button type="button" onclick="disableAppLock()" style="background: #e5e5ea; color: #1c1c1e; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;">لرې کول</button>
+      </div>
+    </div>
+
     <!-- ۴. وتل -->
     <div onclick="logoutUser()" style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; color: #ff3b30; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
       <span style="font-size: 20px;">🚪</span>
@@ -755,16 +730,10 @@ html.dark-mode, html.dark-mode body {
 <div id="receiptModal">
   <div class="modal-inner">
     <div id="receiptPrintable"></div>
-    <div class="btn-row no-print receipt-actions" style="justify-content:center;margin-top:14px;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-purple" type="button" onclick="window.print()">🖨️ چاپ / PDF</button>
-      <button class="btn btn-wa" type="button" id="modalWaBtn">🟢 د رسید عکس واټساپ ته شریکول</button>
-      <button class="btn btn-edit" type="button" id="receiptMoreBtn">⋮ نور</button>
-      <button class="btn btn-del" type="button" id="receiptDeleteBtn">🗑️ ړنګول</button>
-      <button class="btn btn-clear" type="button" onclick="closeReceiptModal()">بندول</button>
-    </div>
-    <div id="receiptMoreMenu" class="no-print" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
-      <button class="btn btn-edit" type="button" id="receiptDownloadBtn">⬇️ عکس خوندي کول</button>
-      <button class="btn btn-edit" type="button" id="receiptCopyBtn">📋 معلومات کاپي کول</button>
+    <div class="btn-row no-print" style="justify-content:center;margin-top:14px;">
+      <button class="btn btn-purple" onclick="window.print()">🖨️ چاپ / PDF خوندي کول</button>
+      <button class="btn btn-wa" id="modalWaBtn">📲 واټساپ شریکول</button>
+      <button class="btn btn-clear" onclick="closeReceiptModal()">بندول</button>
     </div>
   </div>
 </div>
@@ -821,89 +790,44 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const firebaseAuth = firebase.auth();
 firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
-async function makeReceiptImage() {
-  const area = document.getElementById("receiptPrintable");
-  if (!area) throw new Error("رسید ونه موندل شو");
-  if (typeof html2canvas !== "function") throw new Error("د انځور جوړولو کتابتون نه دی پورته شوی؛ انټرنېټ وګورئ.");
-  const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("د رسید عکس جوړ نه شو");
-  return { blob, file: new File([blob], "Tahir-Insaf-Receipt.png", { type: "image/png" }) };
-}
-
-function receiptTextForWhatsApp(id) {
-  const h = state.hawalas.find(x => String(x.id) === String(id));
-  if (!h) return "";
-  const eur = Number(h.euroAmount || (h.currency === "EUR" ? h.amount : 0));
-  const other = h.currency === "EUR" ? 0 : Number(h.amount || 0);
-  const amounts = [];
-  if (eur > 0) amounts.push(eur.toLocaleString() + " €");
-  if (other > 0) amounts.push(other.toLocaleString() + " " + h.currency);
-  return "*" + (state.settings.shopName || "") + "*" +
-    "\n*د حوالې نمبر: #" + h.serial + "*" +
-    "\nلېږونکی: " + h.sender +
-    "\nاخیستونکی: " + h.receiver +
-    "\nمبلغ: " + amounts.join(" / ") +
-    "\nولایت: " + h.province +
-    "\nنېټه: " + h.date +
-    (state.settings.officePhone ? "\nتلیفون: " + state.settings.officePhone : "");
-}
-
 document.addEventListener("click", async function(e) {
-  const target = e.target.closest("button");
-  if (!target) return;
-  if (target.id === "receiptMoreBtn") {
-    const menu = document.getElementById("receiptMoreMenu");
-    menu.style.display = menu.style.display === "none" ? "flex" : "none";
-    return;
-  }
-  if (target.id === "receiptDeleteBtn") {
-    if (activeReceiptId !== null && confirm("ایا دا رسید او حواله په بشپړ ډول ړنګول غواړئ؟")) {
-      await deleteHawala(activeReceiptId);
-      closeReceiptModal();
-    }
-    return;
-  }
-  if (target.id === "receiptCopyBtn") {
-    const text = receiptTextForWhatsApp(activeReceiptId);
-    try {
-      await navigator.clipboard.writeText(text);
-      alert("د رسید معلومات کاپي شول.");
-    } catch (_) {
-      prompt("دا معلومات کاپي کړئ:", text);
-    }
-    return;
-  }
-  if (target.id === "receiptDownloadBtn" || target.id === "modalWaBtn") {
-    const oldText = target.innerText;
-    target.disabled = true;
-    target.innerText = "⏳ عکس جوړېږي...";
-    try {
-      const { blob, file } = await makeReceiptImage();
-      if (target.id === "modalWaBtn") {
-        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-          await navigator.share({ files: [file], title: "د حوالې رسید" });
-        } else {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "Tahir-Insaf-Receipt.png";
-          a.click();
-          window.open("https://wa.me/?text=" + encodeURIComponent(receiptTextForWhatsApp(activeReceiptId)), "_blank");
-          alert("عکس مو خوندي شو. په واټساپ کې یې د ګالرۍ له لارې د عکس په بڼه ولېږئ.");
-        }
+  const btn = e.target.closest("#modalWaBtn");
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const receiptArea = document.getElementById("receiptPrintable");
+  if (!receiptArea) return;
+
+  const oldText = btn.innerText;
+  btn.innerText = "⏳ انځور جوړېږي...";
+
+  try {
+    const canvas = await html2canvas(receiptArea, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      useCORS: true
+    });
+
+    canvas.toBlob(async function(blob) {
+      const file = new File([blob], "Tahir-Insaf-Receipt.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "طاهر انصاف حواله رسید"
+        });
       } else {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "Tahir-Insaf-Receipt.png";
-        a.click();
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "Tahir-Insaf-Receipt.png";
+        link.click();
+        alert("د اصلي رسید انځور ستاسو په ګالري کې خوندي شو، اوس یې په واټساپ کې ولېږئ!");
       }
-    } catch (err) {
-      alert("ستونزه: " + err.message);
-    } finally {
-      target.disabled = false;
-      target.innerText = oldText;
-    }
-    return;
+      btn.innerText = oldText;
+    }, "image/png");
+  } catch (err) {
+    btn.innerText = oldText;
+    alert("د انځور جوړولو پر مهال ستونزه راغله: " + err.message);
   }
 }, true);
 
@@ -934,7 +858,7 @@ const I18N = {
     navHome: "نوې حواله", navList: "حواله لیست", navTeam: "کارمندان", navSettings: "تنظیمات", navProfile: "پروفایل",
     formTitle: "نوې حواله ثبتول", lblSerial: "د حوالې نمبر (#)", lblSender: "لېږونکی", lblReceiver: "اخیستونکی",
     lblProvince: "ولایت / هېواد", lblEuro: "یورو (EUR €) — مستقل خانه", lblCurrency: "نور اسعار", lblAmount: "مبلغ",
-    lblCommission: "کمیشن", lblNote: "یادښت / پته", btnSave: "ثبتول (Firestore)", btnReceipt: "ثبتول + لوی رسید / PDF",
+    lblCommission: "کمیشن", lblNote: "یادښت / پته", btnSave: "ثبتول (Firestore)", btnShareReceipt: "ثبتول + د رسید عکس واټساپ",
     btnClear: "پاکول", allTitle: "حواله لیست (ګډ آنلاین)", teamTitle: "کارمندان (Gmail حسابونه)",
     settingsTitle: "تنظیمات", profileTitle: "پروفایل، Cloud Firestore او بیک اپ",
     lblShopName: "د دفتر نوم", lblOfficePhone: "د دفتر تلیفون", lblOfficeCode: "د څانګې کود", lblNextSerial: "راتلونکی نمبر",
@@ -948,7 +872,7 @@ const I18N = {
     navHome: "حواله جدید", navList: "لیست حواله", navTeam: "کارمندان", navSettings: "تنظیمات", navProfile: "پروفایل",
     formTitle: "ثبت حواله جدید", lblSerial: "نمبر حواله (#)", lblSender: "فرستنده", lblReceiver: "گیرنده",
     lblProvince: "ولایت / کشور", lblEuro: "یورو (EUR €) — خانه مستقل", lblCurrency: "سایر اسعار", lblAmount: "مبلغ",
-    lblCommission: "کمیشن", lblNote: "یادداشت / آدرس", btnSave: "ثبت (Firestore)", btnReceipt: "ثبت + رسید بزرگ / PDF",
+    lblCommission: "کمیشن", lblNote: "یادداشت / آدرس", btnSave: "ثبت (Firestore)", btnShareReceipt: "ثبت + عکس رسید واتساپ",
     btnClear: "پاک کردن", allTitle: "لیست حواله (آنلاین مشترک)", teamTitle: "کارمندان (حساب‌های Gmail)",
     settingsTitle: "تنظیمات", profileTitle: "پروفایل، Cloud Firestore و بکاپ",
     lblShopName: "نام دفتر", lblOfficePhone: "شماره دفتر", lblOfficeCode: "کد شعبه", lblNextSerial: "نمبر بعدی",
@@ -962,7 +886,7 @@ const I18N = {
     navHome: "New Hawala", navList: "Hawala List", navTeam: "Staff", navSettings: "Settings", navProfile: "Profile",
     formTitle: "New Transfer", lblSerial: "Transfer #", lblSender: "Sender", lblReceiver: "Receiver",
     lblProvince: "Province (34 Provinces)", lblEuro: "Euro (EUR €) — Dedicated", lblCurrency: "Other Currency", lblAmount: "Amount",
-    lblCommission: "Commission", lblNote: "Note / Address", btnSave: "Save (Firestore)", btnReceipt: "Save + Large Receipt / PDF",
+    lblCommission: "Commission", lblNote: "Note / Address", btnSave: "Save (Firestore)", btnShareReceipt: "Save + WhatsApp receipt image",
     btnClear: "Clear", allTitle: "Shared Hawala List", teamTitle: "Staff (Gmail Accounts)",
     settingsTitle: "Settings", profileTitle: "Profile, Cloud Firestore & Backup",
     lblShopName: "Office Name", lblOfficePhone: "Office Phone", lblOfficeCode: "Branch Code", lblNextSerial: "Next Receipt #",
@@ -976,7 +900,7 @@ const I18N = {
     navHome: "Neue Überweisung", navList: "Liste", navTeam: "Mitarbeiter", navSettings: "Einstellungen", navProfile: "Profil",
     formTitle: "Neue Überweisung erfassen", lblSerial: "Beleg-Nr. (#)", lblSender: "Absender", lblReceiver: "Empfänger",
     lblProvince: "Provinz / Land", lblEuro: "Euro (EUR €) — Eigenes Feld", lblCurrency: "Andere Währung", lblAmount: "Betrag",
-    lblCommission: "Gebühr", lblNote: "Notiz / Adresse", btnSave: "Speichern (Firestore)", btnReceipt: "Speichern + Großer Beleg / PDF",
+    lblCommission: "Gebühr", lblNote: "Notiz / Adresse", btnSave: "Speichern (Firestore)", btnShareReceipt: "Speichern + Belegbild per WhatsApp",
     btnClear: "Löschen", allTitle: "Gemeinsame Überweisungsliste", teamTitle: "Mitarbeiter (Gmail-Konten)",
     settingsTitle: "Einstellungen", profileTitle: "Profil, Cloud Firestore & Backup",
     lblShopName: "Büroname", lblOfficePhone: "Bürotelefon", lblOfficeCode: "Filialcode", lblNextSerial: "Nächste Beleg-Nr.",
@@ -1165,7 +1089,7 @@ function changeLanguage(lang) {
   document.getElementById("lblNote").textContent = t.lblNote;
 
   document.getElementById("btnSave").textContent = t.btnSave;
-  document.getElementById("btnReceipt").textContent = t.btnReceipt;
+  document.getElementById("btnShareReceipt").textContent = t.btnShareReceipt;
   document.getElementById("btnClear").textContent = t.btnClear;
   document.getElementById("allTitle").textContent = t.allTitle;
   document.getElementById("teamTitle").textContent = t.teamTitle;
@@ -1388,14 +1312,24 @@ async function disableAppLock() {
   updateAppLockStatus(); alert("قلف بند شو.");
 }
 
+// Calculate the next unused serial from both settings and saved records.
+function getNextSerialNumber() {
+  const maxSerial = (state.hawalas || []).reduce((max, h) => Math.max(max, parseInt(h.serial, 10) || 0), 0);
+  const configured = parseInt(state.settings?.nextSerial, 10) || 1001;
+  return Math.max(configured, maxSerial + 1, 1001);
+}
+
 // Restored application functions from the last complete working version.
 function refreshAllUI() {
   document.getElementById("sShopName").value = state.settings.shopName;
   document.getElementById("sOfficePhone").value = state.settings.officePhone || "";
   document.getElementById("sOfficeCode").value = state.settings.officeCode || "";
+  state.settings.nextSerial = getNextSerialNumber();
   document.getElementById("sNextSerial").value = state.settings.nextSerial;
   document.getElementById("sFooterNote").value = state.settings.footerNote;
   document.getElementById("nextSerialBadge").textContent = "# " + state.settings.nextSerial;
+  const serialInput = document.getElementById("fSerial");
+  if (serialInput && !document.getElementById("editId").value) serialInput.value = state.settings.nextSerial;
   if (currentUser) {
     document.getElementById("currentUserStatus").textContent = "Gmail: " + currentUser.name + " (" + currentUser.email + ")";
   }
@@ -1413,10 +1347,10 @@ function showTab(tabName, btn) {
 
 function resetForm() {
   document.getElementById("editId").value = "";
-    const maxSerial = state.hawalas.reduce((max, h) => Math.max(max, parseInt(h.serial, 10) || 0), 0);
-  const nextNum = Math.max(state.settings.nextSerial || 1, maxSerial + 1);
+  const nextNum = getNextSerialNumber();
   state.settings.nextSerial = nextNum;
   document.getElementById("fSerial").value = nextNum;
+  document.getElementById("nextSerialBadge").textContent = "# " + nextNum;
 
   document.getElementById("fSender").value = "";
   document.getElementById("fReceiver").value = "";
@@ -1429,7 +1363,7 @@ function resetForm() {
 }
 
 async function saveHawala(openReceipt) {
-  const serial = parseInt(document.getElementById("fSerial").value, 10) || state.settings.nextSerial;
+  const serial = parseInt(document.getElementById("fSerial").value, 10) || getNextSerialNumber();
   const sender = document.getElementById("fSender").value.trim();
   const receiver = document.getElementById("fReceiver").value.trim();
   const province = document.getElementById("fProvince").value;
@@ -1477,10 +1411,7 @@ async function saveHawala(openReceipt) {
   if (openReceipt && record) openReceiptModal(record.id);
 }
 
-let activeReceiptId = null;
-
 function openReceiptModal(id) {
-  activeReceiptId = id;
   const h = state.hawalas.find(x => x.id === id);
   if (!h) return;
   const t = I18N[currentLang];
@@ -1544,13 +1475,12 @@ function openReceiptModal(id) {
     </div>
   `;
 
+  document.getElementById("modalWaBtn").onclick = () => shareHawalaWhatsApp(h.id);
   document.getElementById("receiptModal").style.display = "flex";
 }
 
 function closeReceiptModal() {
   document.getElementById("receiptModal").style.display = "none";
-  const menu = document.getElementById("receiptMoreMenu");
-  if (menu) menu.style.display = "none";
 }
 
 function shareHawalaWhatsApp(id) {
@@ -1624,10 +1554,10 @@ function renderTables() {
           <td>${escapeHtml(h.province)}</td>
           <td>${escapeHtml(h.date)}</td>
           <td>
-            <button class="btn btn-sm-pr" title="رسید، چاپ او نور" onclick="openReceiptModal(${h.id})">🧾 رسید</button>
-            <button class="btn btn-sm-wa" title="واټساپ" onclick="openReceiptModal(${h.id})">🟢 WA</button>
-            <button class="btn btn-edit" title="سمون" onclick="editHawala(${h.id})">✏️</button>
-            <button class="btn btn-del" title="ړنګول" onclick="deleteHawala(${h.id})">🗑️</button>
+            <button class="btn btn-sm-pr" onclick="openReceiptModal(${h.id})">رسید / PDF</button>
+            <button class="btn btn-sm-wa" onclick="shareHawalaWhatsApp(${h.id})">WA</button>
+            <button class="btn btn-edit" onclick="editHawala(${h.id})">Edit</button>
+            <button class="btn btn-del" onclick="deleteHawala(${h.id})">Del</button>
           </td>
         </tr>`;
       }).join("")
