@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Tahir Insaf">
 <title>Tahir Insaf Hawala</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
   :root {
     --bg: #f5f3ff;
@@ -251,6 +251,17 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   }
 
+  .receipt-actions .btn, #receiptMoreMenu .btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 11px;
+  }
+  @media print {
+    .receipt-actions, #receiptMoreMenu { display: none !important; }
+  }
+
   .receipt-sheet {
     border: 4px solid #5b21b6;
     border-radius: 18px;
@@ -443,9 +454,6 @@ html.dark-mode, html.dark-mode body {
 
 
   }
-  .profile-photo-card { background:var(--card,#fff); border-radius:14px; padding:14px 16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  body.dark-mode .profile-photo-card { background:#27213b; color:#f4f4f5; }
-
 </style>
   <style>
   html.dark-mode, html.dark-mode body,
@@ -517,7 +525,6 @@ html.dark-mode, html.dark-mode body {
     <p style="text-align:center;color:#475569;">خپل PIN ولیکئ</p>
     <input id="appLockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="۴ تر ۸ عددي PIN" style="width:100%;padding:14px;border:1px solid #c4b5fd;border-radius:12px;font-size:22px;text-align:center;">
     <button class="btn btn-purple" style="width:100%;margin-top:14px;" onclick="unlockApp()">خلاصول</button>
-    <button class="btn btn-clear" style="width:100%;margin-top:8px;" onclick="unlockWithBiometric()">👆 د ګوتې نښې له لارې خلاصول</button>
     <p id="appLockError" style="color:#e11d48;text-align:center;margin-top:10px;"></p>
   </div>
 </div>
@@ -655,15 +662,7 @@ html.dark-mode, html.dark-mode body {
         </div>
         <div class="field-box">
           <label id="lblOfficeCode">د دفتر / څانګې کود</label>
-          <input type="text" id="sOfficeCode" placeholder="مثلاً 01">
-        </div>
-        <div class="field-box">
-          <label id="lblNextSerial">راتلونکی نمبر</label>
-          <input type="number" id="sNextSerial" min="1" step="1" value="1001">
-        </div>
-        <div class="field-box fb-note">
-          <label id="lblFooterNote">د رسید لاندې کوچنی یادښت</label>
-          <input type="text" id="sFooterNote" value="Tahir Insaf Hawala & Exchange">
+          <input type="text" id="sOfficeCode" placeholder="زیب لنک">
         </div>
       </div>
       <div class="btn-row">
@@ -674,24 +673,15 @@ html.dark-mode, html.dark-mode body {
 
   <!-- TAB 5: PROFILE, CLOUD FIRESTORE & BACKUP -->
   <div id="tab-profile" class="section">
-      <div style="display:none;">
+      <div style="display:none;">    <input type="hidden" id="sNextSerial" value="1001">
+    <input type="hidden" id="sFooterNote" value="Tahir Insaf Hawala & Exchange">
+
     <h2 id="profileTitle"></h2>
     <input type="hidden" id="sFirestoreProjectId" value="hawala1app">
     <input type="file" id="importFile">
   </div>
 
       <div style="max-width: 480px; margin: 12px auto; text-align: right;">
-
-    <!-- Employee profile photo (stored on this device) -->
-    <div class="profile-photo-card">
-      <img id="employeePhotoPreview" alt="Employee profile" src="" style="display:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #c4b5fd;">
-      <div id="employeePhotoFallback" style="width:76px;height:76px;border-radius:50%;background:#ede9fe;color:#5b21b6;display:grid;place-items:center;font-size:30px;">👤</div>
-      <div style="flex:1;min-width:0;">
-        <strong>د کارمند شخصي عکس</strong>
-        <div style="font-size:12px;color:#8e8e93;margin:4px 0 8px;">عکس اضافه یا بدل کړئ (تر ۲MB)</div>
-        <input type="file" id="employeePhotoInput" accept="image/*" style="max-width:100%;font-size:12px;">
-      </div>
-    </div>
 
     <!-- ۱. جیمیل حساب -->
     <div style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
@@ -737,17 +727,6 @@ html.dark-mode, html.dark-mode body {
       </div>
     </div>
 
-    <!-- Device biometric unlock -->
-    <div style="background:var(--card,#fff);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);">
-      <div style="font-weight:bold;margin-bottom:6px;">👆 د ګوتې نښه / Fingerprint</div>
-      <div id="bioStatus" style="font-size:12px;color:#8e8e93;margin-bottom:10px;">لا تر اوسه نه ده فعاله</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-purple" onclick="registerBiometric()">د ګوتې نښه فعاله کړئ</button>
-        <button type="button" class="btn btn-clear" onclick="disableBiometric()">بندول</button>
-      </div>
-      <p style="font-size:11px;line-height:1.7;color:#8e8e93;margin:8px 0 0;">دا فیچر د HTTPS، ملاتړ کوونکي موبایل/براوزر او د سکرین قلف ته اړتیا لري. د وسیلې بایومتریک د Gmail حساب بدیل نه دی.</p>
-    </div>
-
     <!-- ۴. وتل -->
     <div onclick="logoutUser()" style="background: var(--card, #fff); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; color: #ff3b30; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
       <span style="font-size: 20px;">🚪</span>
@@ -762,10 +741,16 @@ html.dark-mode, html.dark-mode body {
 <div id="receiptModal">
   <div class="modal-inner">
     <div id="receiptPrintable"></div>
-    <div class="btn-row no-print" style="justify-content:center;margin-top:14px;">
-      <button class="btn btn-purple" onclick="window.print()">🖨️ چاپ / PDF خوندي کول</button>
-      <button class="btn btn-wa" id="modalWaBtn">📲 واټساپ شریکول</button>
-      <button class="btn btn-clear" onclick="closeReceiptModal()">بندول</button>
+    <div class="btn-row no-print receipt-actions" style="justify-content:center;margin-top:14px;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-purple" type="button" onclick="window.print()">🖨️ چاپ / PDF</button>
+      <button class="btn btn-wa" type="button" id="modalWaBtn">🟢 د رسید عکس واټساپ ته شریکول</button>
+      <button class="btn btn-edit" type="button" id="receiptMoreBtn">⋮ نور</button>
+      <button class="btn btn-del" type="button" id="receiptDeleteBtn">🗑️ ړنګول</button>
+      <button class="btn btn-clear" type="button" onclick="closeReceiptModal()">بندول</button>
+    </div>
+    <div id="receiptMoreMenu" class="no-print" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+      <button class="btn btn-edit" type="button" id="receiptDownloadBtn">⬇️ عکس خوندي کول</button>
+      <button class="btn btn-edit" type="button" id="receiptCopyBtn">📋 معلومات کاپي کول</button>
     </div>
   </div>
 </div>
@@ -822,44 +807,89 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const firebaseAuth = firebase.auth();
 firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+async function makeReceiptImage() {
+  const area = document.getElementById("receiptPrintable");
+  if (!area) throw new Error("رسید ونه موندل شو");
+  if (typeof html2canvas !== "function") throw new Error("د انځور جوړولو کتابتون نه دی پورته شوی؛ انټرنېټ وګورئ.");
+  const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("د رسید عکس جوړ نه شو");
+  return { blob, file: new File([blob], "Tahir-Insaf-Receipt.png", { type: "image/png" }) };
+}
+
+function receiptTextForWhatsApp(id) {
+  const h = state.hawalas.find(x => String(x.id) === String(id));
+  if (!h) return "";
+  const eur = Number(h.euroAmount || (h.currency === "EUR" ? h.amount : 0));
+  const other = h.currency === "EUR" ? 0 : Number(h.amount || 0);
+  const amounts = [];
+  if (eur > 0) amounts.push(eur.toLocaleString() + " €");
+  if (other > 0) amounts.push(other.toLocaleString() + " " + h.currency);
+  return "*" + (state.settings.shopName || "") + "*" +
+    "\n*د حوالې نمبر: #" + h.serial + "*" +
+    "\nلېږونکی: " + h.sender +
+    "\nاخیستونکی: " + h.receiver +
+    "\nمبلغ: " + amounts.join(" / ") +
+    "\nولایت: " + h.province +
+    "\nنېټه: " + h.date +
+    (state.settings.officePhone ? "\nتلیفون: " + state.settings.officePhone : "");
+}
+
 document.addEventListener("click", async function(e) {
-  const btn = e.target.closest("#modalWaBtn");
-  if (!btn) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  const receiptArea = document.getElementById("receiptPrintable");
-  if (!receiptArea) return;
-
-  const oldText = btn.innerText;
-  btn.innerText = "⏳ انځور جوړېږي...";
-
-  try {
-    const canvas = await html2canvas(receiptArea, {
-      scale: 2,
-      backgroundColor: "#ffffff",
-      useCORS: true
-    });
-
-    canvas.toBlob(async function(blob) {
-      const file = new File([blob], "Tahir-Insaf-Receipt.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "طاهر انصاف حواله رسید"
-        });
+  const target = e.target.closest("button");
+  if (!target) return;
+  if (target.id === "receiptMoreBtn") {
+    const menu = document.getElementById("receiptMoreMenu");
+    menu.style.display = menu.style.display === "none" ? "flex" : "none";
+    return;
+  }
+  if (target.id === "receiptDeleteBtn") {
+    if (activeReceiptId !== null && confirm("ایا دا رسید او حواله په بشپړ ډول ړنګول غواړئ؟")) {
+      await deleteHawala(activeReceiptId);
+      closeReceiptModal();
+    }
+    return;
+  }
+  if (target.id === "receiptCopyBtn") {
+    const text = receiptTextForWhatsApp(activeReceiptId);
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("د رسید معلومات کاپي شول.");
+    } catch (_) {
+      prompt("دا معلومات کاپي کړئ:", text);
+    }
+    return;
+  }
+  if (target.id === "receiptDownloadBtn" || target.id === "modalWaBtn") {
+    const oldText = target.innerText;
+    target.disabled = true;
+    target.innerText = "⏳ عکس جوړېږي...";
+    try {
+      const { blob, file } = await makeReceiptImage();
+      if (target.id === "modalWaBtn") {
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({ files: [file], title: "د حوالې رسید" });
+        } else {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "Tahir-Insaf-Receipt.png";
+          a.click();
+          window.open("https://wa.me/?text=" + encodeURIComponent(receiptTextForWhatsApp(activeReceiptId)), "_blank");
+          alert("عکس مو خوندي شو. په واټساپ کې یې د ګالرۍ له لارې د عکس په بڼه ولېږئ.");
+        }
       } else {
-        const link = document.createElement("a");
-        link.href = canvas.toDataURL("image/png");
-        link.download = "Tahir-Insaf-Receipt.png";
-        link.click();
-        alert("د اصلي رسید انځور ستاسو په ګالري کې خوندي شو، اوس یې په واټساپ کې ولېږئ!");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Tahir-Insaf-Receipt.png";
+        a.click();
       }
-      btn.innerText = oldText;
-    }, "image/png");
-  } catch (err) {
-    btn.innerText = oldText;
-    alert("د انځور جوړولو پر مهال ستونزه راغله: " + err.message);
+    } catch (err) {
+      alert("ستونزه: " + err.message);
+    } finally {
+      target.disabled = false;
+      target.innerText = oldText;
+    }
+    return;
   }
 }, true);
 
@@ -1170,7 +1200,7 @@ function init() {
         currentUser.role = email === MASTER_ADMIN_EMAIL ? "admin" : (staff.role || "staff");
       }
 
-      if (!cloudSyncTimer) cloudSyncTimer = setInterval(() => { if (firebaseAuth.currentUser && localStorage.getItem("tahirInsafAutoBackup") !== "false") syncFirestore(false); }, 20000);
+      if (!cloudSyncTimer) cloudSyncTimer = setInterval(() => { if (firebaseAuth.currentUser) syncFirestore(false); }, 20000);
       checkAuthGate();
       refreshAllUI();
       showAppLock();
@@ -1353,7 +1383,7 @@ function refreshAllUI() {
   document.getElementById("sFooterNote").value = state.settings.footerNote;
   document.getElementById("nextSerialBadge").textContent = "# " + state.settings.nextSerial;
   if (currentUser) {
-    document.getElementById("currentUserStatus").textContent = currentUser.email || currentUser.name;
+    document.getElementById("currentUserStatus").textContent = "Gmail: " + currentUser.name + " (" + currentUser.email + ")";
   }
   renderTables();
   renderUsers();
@@ -1433,7 +1463,10 @@ async function saveHawala(openReceipt) {
   if (openReceipt && record) openReceiptModal(record.id);
 }
 
+let activeReceiptId = null;
+
 function openReceiptModal(id) {
+  activeReceiptId = id;
   const h = state.hawalas.find(x => x.id === id);
   if (!h) return;
   const t = I18N[currentLang];
@@ -1497,12 +1530,13 @@ function openReceiptModal(id) {
     </div>
   `;
 
-  document.getElementById("modalWaBtn").onclick = () => shareHawalaWhatsApp(h.id);
   document.getElementById("receiptModal").style.display = "flex";
 }
 
 function closeReceiptModal() {
   document.getElementById("receiptModal").style.display = "none";
+  const menu = document.getElementById("receiptMoreMenu");
+  if (menu) menu.style.display = "none";
 }
 
 function shareHawalaWhatsApp(id) {
@@ -1576,10 +1610,10 @@ function renderTables() {
           <td>${escapeHtml(h.province)}</td>
           <td>${escapeHtml(h.date)}</td>
           <td>
-            <button class="btn btn-sm-pr" onclick="openReceiptModal(${h.id})">رسید / PDF</button>
-            <button class="btn btn-sm-wa" onclick="shareHawalaWhatsApp(${h.id})">WA</button>
-            <button class="btn btn-edit" onclick="editHawala(${h.id})">Edit</button>
-            <button class="btn btn-del" onclick="deleteHawala(${h.id})">Del</button>
+            <button class="btn btn-sm-pr" title="رسید، چاپ او نور" onclick="openReceiptModal(${h.id})">🧾 رسید</button>
+            <button class="btn btn-sm-wa" title="واټساپ" onclick="openReceiptModal(${h.id})">🟢 WA</button>
+            <button class="btn btn-edit" title="سمون" onclick="editHawala(${h.id})">✏️</button>
+            <button class="btn btn-del" title="ړنګول" onclick="deleteHawala(${h.id})">🗑️</button>
           </td>
         </tr>`;
       }).join("")
@@ -1689,63 +1723,7 @@ function importBackup(e) {
   reader.readAsText(file);
 }
 
-// Employee photo is kept locally on this device; it is not uploaded to Firestore.
-function loadEmployeePhoto() {
-  const saved = localStorage.getItem("ti_employee_photo");
-  const img = document.getElementById("employeePhotoPreview");
-  const fallback = document.getElementById("employeePhotoFallback");
-  if (saved && img && fallback) { img.src = saved; img.style.display = "block"; fallback.style.display = "none"; }
-}
-document.getElementById("employeePhotoInput")?.addEventListener("change", function(e) {
-  const file = e.target.files && e.target.files[0]; if (!file) return;
-  if (!file.type.startsWith("image/")) { alert("یوازې د عکس فایل وټاکئ."); return; }
-  if (file.size > 2 * 1024 * 1024) { alert("عکس باید له ۲MB کم وي."); return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image(); img.onload = () => {
-      const canvas = document.createElement("canvas"); const max = 320;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const data = canvas.toDataURL("image/jpeg", .82);
-      try { localStorage.setItem("ti_employee_photo", data); loadEmployeePhoto(); }
-      catch (_) { alert("د عکس لپاره په موبایل کې ځای نشته؛ کوچنی عکس وټاکئ."); }
-    }; img.src = reader.result;
-  }; reader.readAsDataURL(file);
-});
-
-// WebAuthn platform authenticator registration; credential remains on this device.
-function randomWebAuthnBytes(length=32) { const a=new Uint8Array(length); crypto.getRandomValues(a); return a; }
-function bytesToB64url(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); }
-async function registerBiometric() {
-  const status=document.getElementById("bioStatus");
-  if (!window.isSecureContext || !navigator.credentials || !window.PublicKeyCredential) { status.textContent="دا وسیله/براوزر WebAuthn نه ملاتړ کوي؛ HTTPS ته اړتیا ده."; return; }
-  try {
-    const user=firebaseAuth.currentUser; if(!user) { status.textContent="لومړی خپل Gmail حساب ته ننوتل وکړئ."; return; }
-    const credential=await navigator.credentials.create({publicKey:{
-      challenge:randomWebAuthnBytes(), rp:{name:"Tahir Insaf Hawala",id:location.hostname},
-      user:{id:new TextEncoder().encode(user.uid),name:user.email||user.uid,displayName:user.displayName||user.email||"Tahir Insaf"},
-      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
-      timeout:60000,attestation:"none"
-    }});
-    localStorage.setItem("ti_biometric_credential",bytesToB64url(credential.rawId));
-    status.textContent="د دې وسیلې بایومتریک ثبت شو. د موبایل د ملاتړ له مخې به د ننوتلو لپاره وکارول شي.";
-  } catch(e) { status.textContent="ثبت ناکام شو: "+(e.message||e.name); }
-}
-async function disableBiometric() { localStorage.removeItem("ti_biometric_credential"); const s=document.getElementById("bioStatus"); if(s)s.textContent="د ګوتې نښه بنده شوه."; }
-async function unlockWithBiometric() {
-  const id=localStorage.getItem("ti_biometric_credential");
-  if(!id || !window.isSecureContext || !navigator.credentials) { alert("د ګوتې نښه مخکې فعاله کړئ."); return; }
-  try {
-    const raw=Uint8Array.from(atob(id.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-    await navigator.credentials.get({publicKey:{challenge:randomWebAuthnBytes(),allowCredentials:[{type:"public-key",id:raw}],userVerification:"required",timeout:60000}});
-    const gate=document.getElementById("appLockGate"); if(gate && appIsLocked){appIsLocked=false;gate.style.display="none";}
-  } catch(e) { alert("د بایومتریک تصدیق ناکام شو: "+(e.message||e.name)); }
-}
-
 init();
-loadEmployeePhoto();
   // ۱. د تیاره بڼې (Dark Theme) فعالول او بندول
 function toggleDarkThemeSetting() {
   const isDark = document.getElementById('darkModeSwitch').checked;
